@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Deep pine twilight rounded tile -->
+  <rect width="256" height="256" rx="56" fill="#1d3840"/>
+  <!-- Rising vermilion sun -->
+  <circle cx="176" cy="74" r="28" fill="#e65a4c"/>
+  <!-- Clean snow-capped Mount Fuji crest (single shape, zero seam) -->
+  <path d="M 74 128 L 106 80 Q 128 68 150 80 L 182 128 Q 160 140 142 126 Q 128 138 114 126 Q 96 140 74 128 Z" fill="#f4eee1"/>
+  <!-- Bold vermilion Torii gate -->
+  <path d="M 50 134 Q 128 144 206 134 L 201 152 Q 128 160 55 152 Z" fill="#e65a4c"/>
+  <rect x="74" y="164" width="108" height="12" rx="4" fill="#e65a4c"/>
+  <rect x="86" y="148" width="16" height="64" rx="4" fill="#e65a4c"/>
+  <rect x="154" y="148" width="16" height="64" rx="4" fill="#e65a4c"/>
+  <!-- Crisp A-frame camp tent framed inside the Torii -->
+  <path d="M 106 212 L 128 178 L 150 212 Z" fill="#f4eee1"/>
+</svg>
