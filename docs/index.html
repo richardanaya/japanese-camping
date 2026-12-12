@@ -4,78 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Japanese Camping</title>
-<meta name="description" content="Hike and camp across a living Japanese island">
+<meta name="description" content="3D roguelike hiking and camping across a living Japanese island">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--background); color: var(--foreground); font-family: ui-monospace, "JetBrainsMono Nerd Font", monospace; user-select: none; }
   canvas { display: block; }
 
   #hud { position: fixed; inset: 16px 20px auto 20px; display: flex; justify-content: space-between; align-items: flex-start; font-size: 18px; pointer-events: none; z-index: 10; }
   .hud-left { display: flex; flex-direction: column; gap: 6px; }
-  .score-row { display: flex; align-items: baseline; gap: 10px; padding: 8px 14px; border-radius: 12px; background: color-mix(in srgb, var(--background) 78%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent); backdrop-filter: blur(6px); }
+  .score-row { display: flex; align-items: baseline; gap: 10px; padding: 8px 14px; border-radius: 10px; background: color-mix(in srgb, var(--background) 82%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent); backdrop-filter: blur(6px); }
   #score { font-size: 24px; font-weight: 700; color: var(--accent); letter-spacing: 0.5px; }
   .score-label { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: color-mix(in srgb, var(--foreground) 65%, var(--background)); }
-  .best-pill { font-size: 13px; color: color-mix(in srgb, var(--foreground) 62%, var(--background)); padding-left: 6px; border-left: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent); }
+  .best-pill { font-size: 13px; color: color-mix(in srgb, var(--foreground) 62%, var(--background)); padding-left: 8px; border-left: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent); }
 
-  #stamp-bar { display: flex; gap: 6px; align-items: center; padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, var(--background) 76%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent); backdrop-filter: blur(6px); }
-  .stamp-slot { width: 24px; height: 24px; border-radius: 6px; border: 1.5px dashed color-mix(in srgb, var(--foreground) 32%, transparent); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: color-mix(in srgb, var(--foreground) 35%, transparent); transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1), background 0.3s, border-color 0.3s, color 0.3s; }
+  #stamp-bar { display: flex; gap: 6px; align-items: center; padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, var(--background) 80%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent); backdrop-filter: blur(6px); }
+  .stamp-slot { width: 24px; height: 24px; border-radius: 6px; border: 1.5px dashed color-mix(in srgb, var(--foreground) 32%, transparent); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: color-mix(in srgb, var(--foreground) 36%, transparent); transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1), background 0.3s, border-color 0.3s, color 0.3s; }
   .stamp-slot.got { border-style: solid; border-color: var(--red); background: color-mix(in srgb, var(--red) 22%, var(--background)); color: var(--red); transform: scale(1.08); }
   .stamp-text { font-size: 12px; letter-spacing: 1px; color: color-mix(in srgb, var(--foreground) 72%, var(--background)); margin-left: 4px; }
 
   .hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-  #minimap-wrap { position: relative; width: 136px; height: 136px; border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--background) 82%, transparent); border: 1.5px solid color-mix(in srgb, var(--foreground) 18%, transparent); box-shadow: 0 8px 24px color-mix(in srgb, #000000 28%, transparent); }
-  #minimap { width: 136px; height: 136px; display: block; }
+  #minimap-wrap { position: relative; width: 136px; height: 136px; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--background) 86%, transparent); border: 1.5px solid color-mix(in srgb, var(--foreground) 20%, transparent); box-shadow: 0 8px 24px color-mix(in srgb, #000000 32%, transparent); }
+  #minimap { width: 136px; height: 136px; display: block; image-rendering: pixelated; }
   #compass-n { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--accent); text-shadow: 0 1px 3px var(--background); }
-  #time-pill { display: flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-size: 12px; background: color-mix(in srgb, var(--background) 78%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent); color: var(--foreground); }
+  #time-pill { display: flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-size: 12px; background: color-mix(in srgb, var(--background) 82%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent); color: var(--foreground); }
   #time-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
 
-  #bottom-bar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; z-index: 10; max-width: calc(100vw - 32px); }
-  #prompt-pill { padding: 7px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; letter-spacing: 0.4px; background: color-mix(in srgb, var(--background) 88%, transparent); border: 1.5px solid var(--accent); color: var(--foreground); box-shadow: 0 6px 20px color-mix(in srgb, #000000 25%, transparent); opacity: 0; transform: translateY(8px); transition: opacity 0.2s, transform 0.2s; white-space: nowrap; }
+  #bottom-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 7px; pointer-events: none; z-index: 10; max-width: calc(100vw - 32px); }
+  #prompt-pill { padding: 6px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; letter-spacing: 0.4px; background: color-mix(in srgb, var(--background) 90%, transparent); border: 1.5px solid var(--accent); color: var(--foreground); box-shadow: 0 6px 20px color-mix(in srgb, #000000 28%, transparent); opacity: 0; transform: translateY(8px); transition: opacity 0.2s, transform 0.2s; white-space: nowrap; }
   #prompt-pill.show { opacity: 1; transform: translateY(0); }
   #prompt-pill .k { color: var(--accent); font-weight: 700; }
 
-  #status-strip { display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-radius: 14px; background: color-mix(in srgb, var(--background) 80%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent); backdrop-filter: blur(8px); font-size: 13px; }
+  #log-line { padding: 5px 14px; border-radius: 8px; background: color-mix(in srgb, var(--background) 78%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent); font-size: 13px; color: var(--yellow); max-width: min(680px, 92vw); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  #status-strip { display: flex; align-items: center; gap: 14px; padding: 9px 18px; border-radius: 12px; background: color-mix(in srgb, var(--background) 84%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent); backdrop-filter: blur(8px); font-size: 13px; }
   .stat-block { display: flex; align-items: center; gap: 8px; }
   .stat-label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: color-mix(in srgb, var(--foreground) 62%, var(--background)); }
-  .bar-track { width: 132px; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--foreground) 14%, var(--background)); overflow: hidden; position: relative; }
-  #stamina-fill { height: 100%; width: 100%; border-radius: 999px; background: var(--green); transition: width 0.08s linear, background-color 0.25s; }
+  .bar-track { width: 128px; height: 10px; border-radius: 4px; background: color-mix(in srgb, var(--foreground) 14%, var(--background)); overflow: hidden; position: relative; }
+  #stamina-fill { height: 100%; width: 100%; border-radius: 4px; background: var(--green); transition: width 0.08s linear, background-color 0.25s; }
   #stamina-fill.low { animation: pulse-low 0.65s infinite alternate; }
-  @keyframes pulse-low { from { opacity: 0.6; } to { opacity: 1; } }
+  @keyframes pulse-low { from { opacity: 0.55; } to { opacity: 1; } }
   #stamina-num { min-width: 34px; text-align: right; font-weight: 700; font-size: 13px; }
-  .sep { width: 1px; height: 22px; background: color-mix(in srgb, var(--foreground) 16%, transparent); }
+  .sep { width: 1px; height: 20px; background: color-mix(in srgb, var(--foreground) 16%, transparent); }
+  #biome-glyph { font-weight: 700; color: var(--accent); font-size: 15px; }
   #biome-name { font-weight: 700; color: var(--foreground); }
   #biome-alt { color: color-mix(in srgb, var(--foreground) 65%, var(--background)); font-size: 12px; }
   #wood-count { font-weight: 700; color: var(--orange); }
   #buff-badge { display: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: color-mix(in srgb, var(--cyan) 24%, var(--background)); border: 1px solid var(--cyan); color: var(--cyan); }
   #buff-badge.show { display: inline-block; }
 
-  #toast { position: fixed; top: 82px; left: 50%; transform: translateX(-50%) translateY(-10px); padding: 10px 20px; border-radius: 12px; background: color-mix(in srgb, var(--background) 88%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); color: var(--foreground); font-size: 15px; text-align: center; pointer-events: none; z-index: 12; opacity: 0; transition: opacity 0.35s, transform 0.35s; max-width: min(560px, 90vw); box-shadow: 0 10px 28px color-mix(in srgb, #000000 26%, transparent); }
+  #toast { position: fixed; top: 82px; left: 50%; transform: translateX(-50%) translateY(-10px); padding: 10px 20px; border-radius: 10px; background: color-mix(in srgb, var(--background) 90%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); color: var(--foreground); font-size: 15px; text-align: center; pointer-events: none; z-index: 12; opacity: 0; transition: opacity 0.35s, transform 0.35s; max-width: min(560px, 90vw); box-shadow: 0 10px 28px color-mix(in srgb, #000000 30%, transparent); }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   #toast .toast-sub { display: block; margin-top: 3px; font-size: 12px; color: var(--accent); letter-spacing: 0.6px; }
 
-  .screen { position: fixed; inset: 0; display: none; place-items: center; text-align: center; pointer-events: none; background: color-mix(in srgb, var(--background) 42%, transparent); z-index: 20; }
+  .screen { position: fixed; inset: 0; display: none; place-items: center; text-align: center; pointer-events: none; background: color-mix(in srgb, var(--background) 44%, transparent); z-index: 20; }
   .screen.show { display: grid; }
-  .screen > div { padding: 30px 44px; border-radius: 16px; background: color-mix(in srgb, var(--background) 90%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent); backdrop-filter: blur(10px); max-width: min(560px, 90vw); box-shadow: 0 20px 60px color-mix(in srgb, #000000 35%, transparent); }
+  .screen > div { padding: 30px 44px; border-radius: 14px; background: color-mix(in srgb, var(--background) 92%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent); backdrop-filter: blur(10px); max-width: min(580px, 90vw); box-shadow: 0 20px 60px color-mix(in srgb, #000000 38%, transparent); }
   .screen button, .screen [data-click] { pointer-events: auto; }
-  .screen h1 { margin: 0 0 8px; font-size: 46px; letter-spacing: 3px; color: var(--accent); line-height: 1.1; }
-  .screen .jp-sub { margin: 0 0 18px; font-size: 15px; letter-spacing: 3px; color: var(--orange); }
-  .screen p { margin: 8px 0; font-size: 16px; line-height: 1.5; }
+  .screen h1 { margin: 0 0 6px; font-size: 44px; letter-spacing: 3px; color: var(--accent); line-height: 1.1; }
+  .screen .jp-sub { margin: 0 0 14px; font-size: 15px; letter-spacing: 3px; color: var(--orange); }
+  .glyph-strip { margin: 10px 0 16px; font-size: 20px; letter-spacing: 10px; color: var(--yellow); }
+  .screen p { margin: 8px 0; font-size: 15px; line-height: 1.5; }
   .key { color: var(--accent); font-weight: 700; }
   .dim { color: color-mix(in srgb, var(--foreground) 58%, var(--background)); }
   .btn-row { margin-top: 16px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
-  .btn { font: inherit; font-size: 14px; font-weight: 700; padding: 9px 18px; border-radius: 10px; cursor: pointer; border: 1.5px solid var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--background)); color: var(--foreground); transition: transform 0.12s, background 0.15s; }
+  .btn { font: inherit; font-size: 14px; font-weight: 700; padding: 9px 18px; border-radius: 8px; cursor: pointer; border: 1.5px solid var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--background)); color: var(--foreground); transition: transform 0.12s, background 0.15s; }
   .btn:hover { background: color-mix(in srgb, var(--accent) 28%, var(--background)); transform: translateY(-1px); }
   .btn.secondary { border-color: color-mix(in srgb, var(--foreground) 26%, transparent); background: transparent; color: color-mix(in srgb, var(--foreground) 80%, var(--background)); }
-  #help table { margin: 12px auto; border-spacing: 20px 6px; font-size: 15px; text-align: left; }
+  #help table { margin: 12px auto; border-spacing: 18px 6px; font-size: 14px; text-align: left; }
   .over-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
-  .over-stat { padding: 10px 8px; border-radius: 10px; background: color-mix(in srgb, var(--foreground) 7%, var(--background)); border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent); }
+  .over-stat { padding: 10px 8px; border-radius: 8px; background: color-mix(in srgb, var(--foreground) 7%, var(--background)); border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent); }
   .over-stat b { display: block; font-size: 20px; color: var(--accent); }
   .over-stat span { font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; color: color-mix(in srgb, var(--foreground) 62%, var(--background)); }
 
   @media (max-width: 720px) {
     #status-strip { gap: 8px; padding: 8px 12px; font-size: 12px; }
-    .bar-track { width: 82px; }
+    .bar-track { width: 78px; }
     #minimap-wrap, #minimap { width: 96px; height: 96px; }
-    .screen h1 { font-size: 32px; }
+    .screen h1 { font-size: 30px; }
   }
 </style>
 <!-- three.js 0.180 and its bloom passes, as one global THREE. Game Vibes keeps
@@ -114,6 +118,7 @@
 
 <div id="bottom-bar">
   <div id="prompt-pill"></div>
+  <div id="log-line">&gt; Welcome to Japan Terrain Explorer! Guide @ across the island.</div>
   <div id="status-strip">
     <div class="stat-block">
       <span class="stat-label">Stamina</span>
@@ -127,8 +132,9 @@
     </div>
     <div class="sep"></div>
     <div class="stat-block">
-      <span id="biome-name">Meadow</span>
-      <span id="biome-alt">220m</span>
+      <span id="biome-glyph">·</span>
+      <span id="biome-name">Path · 道</span>
+      <span id="biome-alt">200m</span>
       <span id="buff-badge">Onsen Warmth</span>
     </div>
   </div>
@@ -136,10 +142,11 @@
 
 <div id="title" class="screen show"><div>
   <h1>JAPANESE CAMPING</h1>
-  <p class="jp-sub">日本キャンプ · TRAIL &amp; CAMPFIRE</p>
-  <p>Hike across bamboo valleys, cherry blossom hills, steaming hot springs, and snow peaks to stamp all 5 sacred shrines.</p>
-  <p><span class="key">WASD</span> / <span class="key">Arrows</span> or <span class="key">Click</span> to hike · <span class="key">Space</span> to camp &amp; interact</p>
-  <p class="dim"><span class="key">Shift</span> jog · <span class="key">V</span> scenic camera · <span class="key">?</span> all controls</p>
+  <p class="jp-sub">日本キャンプ · 3D ROGUELIKE TRAIL</p>
+  <div class="glyph-strip">@ ║ ♣ ♠ • ░ ⌂ ◎ ▲ ~ =</div>
+  <p>Guide <span class="key">@</span> across elevated roguelike bamboo groves, sakura hills, steaming hot springs, and snow peaks to stamp all 5 sacred shrines.</p>
+  <p><span class="key">WASD</span> / <span class="key">Arrows</span> / <span class="key">HJKL</span> or <span class="key">Click</span> to hike · <span class="key">Space</span> / <span class="key">R</span> to camp &amp; interact</p>
+  <p class="dim"><span class="key">Shift</span> jog · <span class="key">V</span> horizon camera · <span class="key">?</span> trail legend</p>
   <div class="btn-row" id="title-actions">
     <button class="btn" id="btn-start" type="button">Begin Journey</button>
     <button class="btn secondary" id="btn-fresh" type="button" hidden>New Island</button>
@@ -166,17 +173,16 @@
 </div></div>
 
 <div id="help" class="screen"><div>
-  <h1>TRAIL GUIDE</h1>
+  <h1>TRAIL LEGEND &amp; CONTROLS</h1>
   <table>
-    <tr><td class="key">WASD / Arrows</td><td>Hike across terrain (or click ground)</td></tr>
-    <tr><td class="key">Space / Enter</td><td>Pitch camp, ring shrine bell, soak in onsen, visit village</td></tr>
-    <tr><td class="key">Shift</td><td>Trail jog (fast downhill, extra effort uphill)</td></tr>
-    <tr><td class="key">V / Tab</td><td>Toggle scenic horizon camera</td></tr>
+    <tr><td class="key">WASD / Arrows / HJKL</td><td>Hike across terrain (or click ground)</td></tr>
+    <tr><td class="key">Space / Enter / R</td><td>Pitch camp (△ *), stamp shrine, soak onsen (◎), visit village (⌂)</td></tr>
+    <tr><td class="key">Shift</td><td>Trail jog (brisk downhill, extra effort uphill)</td></tr>
+    <tr><td class="key">V / Tab</td><td>Toggle low scenic horizon view</td></tr>
     <tr><td class="key">Esc / P</td><td>Pause, resume, back to all games</td></tr>
     <tr><td class="key">M</td><td>Sound on or off</td></tr>
-    <tr><td class="key">?</td><td>This trail guide</td></tr>
+    <tr><td class="key">@ ║ ♣ ♠ • ░ ⌂ ◎ ▲ =</td><td>Hiker, Bamboo, Cedar, Autumn, Sakura, Paddy, Village, Onsen, Peak, Bridge</td></tr>
   </table>
-  <p class="dim">Climbing uphill drains stamina faster; follow stone paths, cross bridges, forage firewood, soak in hot springs, and camp at scenic spots.</p>
   <p class="dim">Press any key to close</p>
 </div></div>
 
@@ -255,27 +261,27 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = PALETTE.mode === 'light' ? 1.04 : 1.12;
+renderer.toneMappingExposure = PALETTE.mode === 'light' ? 1.02 : 1.12;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(PALETTE.background);
-scene.fog = new THREE.FogExp2(PALETTE.background, 0.0082);
+scene.fog = new THREE.FogExp2(PALETTE.background, 0.0092);
 
-const camera = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, 0.25, 340);
+const camera = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, 0.25, 320);
 
 // Lit this way, a MeshStandardMaterial shows close to its PALETTE colour in dark and light themes alike.
 const _light = PALETTE.mode === 'light';
-const hemiLight = new THREE.HemisphereLight('#ffffff', PALETTE.background, _light ? 0.88 : 0.78);
+const hemiLight = new THREE.HemisphereLight('#ffffff', PALETTE.background, _light ? 0.92 : 0.72);
 scene.add(hemiLight);
-const sun = new THREE.DirectionalLight('#ffffff', _light ? 1.35 : 1.55);
-sun.position.set(28, 42, 24);
+const sun = new THREE.DirectionalLight('#ffffff', _light ? 1.25 : 1.45);
+sun.position.set(24, 38, 22);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.bias = -0.0005;
-Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 2, far: 150 });
+Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, near: 2, far: 140 });
 scene.add(sun);
 scene.add(sun.target);
 
@@ -312,8 +318,9 @@ addEventListener('resize', () => {
 // Keys. isHeld() is what is down now. wasPressed() is what went down since it was last asked: once per
 // frame for the screens, and once per simulation step inside update(), so a press is never lost or doubled.
 const ACTIONS = {
-  left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
-  action: ['Space', 'Enter'], sprint: ['ShiftLeft', 'ShiftRight'], view: ['KeyV', 'Tab'],
+  left: ['ArrowLeft', 'KeyA', 'KeyH'], right: ['ArrowRight', 'KeyD', 'KeyL'],
+  up: ['ArrowUp', 'KeyW', 'KeyK'], down: ['ArrowDown', 'KeyS', 'KeyJ'],
+  action: ['Space', 'Enter', 'KeyR'], sprint: ['ShiftLeft', 'ShiftRight'], view: ['KeyV', 'Tab'],
   pause: ['Escape', 'KeyP'], leave: ['KeyQ'], mute: ['KeyM'], help: ['Slash'],
 };
 const _held = new Set(), _pressed = new Set(), _stepPressed = new Set();
@@ -385,288 +392,275 @@ let state = 'title', score = 0, best = saved.get('best', null), shake = 0;
 let _helpFrom = 'title';
 
 // =============================================================================
-// THE GAME — JAPANESE CAMPING (日本キャンプ)
-// A lush 3D Japanese hiking & camping journey built from rich procedural biomes,
-// terrain-aware stamina physics, steaming onsen, pitch-anywhere campsites, and
-// 5 sacred Torii shrines culminating atop the snow-capped mountain summit.
+// THE GAME — JAPANESE CAMPING (日本キャンプ) — 3D ROGUELIKE EDITION
+// Every classic roguelike character glyph from src/terrain.rs (@, ▲, ^, ║, ♣, ♠,
+// •, ░, ▒, ·, ⌂, ▓, ~, ≋, ◎, ⛩, =) elevated into a luminous HD-2D 3D diorama
+// with terraced Japanese mountain topography, real-time shimmering water, dynamic
+// lighting, pitch-anywhere campfire (△ *), and terrain-aware hiking physics.
 // =============================================================================
 
-// --- Palette Color Helpers (every single color derives from PALETTE) ---
 const col = hex => new THREE.Color(hex);
 const mixCol = (a, b, t) => col(a).lerp(col(b), t);
 const shadeCol = (hex, t) => col(hex).lerp(col(t >= 0 ? '#ffffff' : '#000000'), Math.abs(t));
 
+// Every color derives strictly from PALETTE for cohesive dark & light theming
 const COLORS = {
-  oceanDeep: mixCol(PALETTE.blue, PALETTE.cyan, 0.35).lerp(col('#000000'), _light ? 0.16 : 0.36),
-  oceanShallow: mixCol(PALETTE.cyan, PALETTE.blue, 0.25).lerp(col('#ffffff'), _light ? 0.18 : 0.04),
-  river: mixCol(PALETTE.cyan, PALETTE.blue, 0.28).lerp(col('#ffffff'), _light ? 0.22 : 0.1),
-  sand: mixCol(PALETTE.yellow, PALETTE.foreground, 0.28).lerp(col('#ffffff'), _light ? 0.15 : 0.0),
-  marsh: mixCol(PALETTE.green, PALETTE.cyan, 0.42).lerp(col('#000000'), 0.25),
-  paddy: mixCol(PALETTE.green, PALETTE.cyan, 0.24).lerp(col('#000000'), _light ? 0.08 : 0.12),
-  paddyWater: mixCol(PALETTE.cyan, PALETTE.green, 0.32),
-  field: mixCol(PALETTE.green, PALETTE.yellow, 0.22).lerp(col('#000000'), _light ? 0.04 : 0.1),
-  bamboo: mixCol(PALETTE.green, PALETTE.cyan, 0.12).lerp(col('#ffffff'), _light ? 0.04 : 0.06),
-  bambooGround: mixCol(PALETTE.green, PALETTE.yellow, 0.14).lerp(col('#000000'), 0.2),
-  cedar: mixCol(PALETTE.green, PALETTE.cyan, 0.26).lerp(col('#000000'), 0.36),
-  cedarGround: mixCol(PALETTE.green, PALETTE.muted, 0.35).lerp(col('#000000'), 0.32),
-  sakura: mixCol(PALETTE.magenta, PALETTE.red, 0.42).lerp(col('#ffffff'), _light ? 0.28 : 0.32),
-  sakuraDeep: mixCol(PALETTE.red, PALETTE.magenta, 0.45).lerp(col('#ffffff'), 0.14),
-  sakuraGround: mixCol(PALETTE.green, PALETTE.yellow, 0.26).lerp(col('#ffffff'), _light ? 0.08 : 0.02),
-  autumn1: mixCol(PALETTE.orange, PALETTE.red, 0.45),
-  autumn2: mixCol(PALETTE.yellow, PALETTE.orange, 0.5),
-  autumnGround: mixCol(PALETTE.orange, PALETTE.yellow, 0.45).lerp(col('#000000'), 0.32),
-  mountain: mixCol(PALETTE.muted, PALETTE.green, 0.25).lerp(col('#000000'), _light ? 0.12 : 0.18),
-  rock: mixCol(PALETTE.muted, PALETTE.foreground, _light ? 0.2 : 0.28).lerp(col('#000000'), _light ? 0.08 : 0.18),
-  snow: mixCol(PALETTE.foreground, '#ffffff', _light ? 0.85 : 0.88),
-  path: mixCol(PALETTE.yellow, PALETTE.orange, 0.28).lerp(col('#000000'), _light ? 0.16 : 0.24),
-  wood: mixCol(PALETTE.orange, PALETTE.yellow, 0.42).lerp(col('#000000'), 0.44),
-  woodLight: mixCol(PALETTE.yellow, PALETTE.orange, 0.35).lerp(col('#000000'), 0.18),
-  torii: mixCol(PALETTE.red, PALETTE.orange, 0.24),
-  onsenPool: mixCol(PALETTE.cyan, '#ffffff', _light ? 0.25 : 0.2),
-  tent: mixCol(PALETTE.yellow, PALETTE.foreground, 0.38).lerp(col('#ffffff'), 0.3),
-  tentTrim: col(PALETTE.red),
-  flame: mixCol(PALETTE.orange, PALETTE.yellow, 0.45),
-  ember: col(PALETTE.yellow),
-  jacket: mixCol(PALETTE.accent, PALETTE.red, 0.38),
-  pack: mixCol(PALETTE.orange, PALETTE.yellow, 0.25).lerp(col('#000000'), 0.16),
-  hat: mixCol(PALETTE.yellow, '#ffffff', 0.32),
-  skin: mixCol(PALETTE.orange, '#ffffff', 0.46),
-  skyMorning: mixCol(PALETTE.background, PALETTE.cyan, _light ? 0.18 : 0.16),
-  skyDay: mixCol(PALETTE.background, PALETTE.blue, _light ? 0.2 : 0.24),
-  skySunset: mixCol(PALETTE.background, PALETTE.orange, _light ? 0.28 : 0.26),
-  skyNight: mixCol(PALETTE.background, PALETTE.blue, _light ? 0.38 : 0.12).lerp(col('#000000'), _light ? 0.12 : 0.28),
+  // Rich ground plinth base tones (darker so glowing roguelike glyphs POP!)
+  plinthBase: _light ? mixCol(PALETTE.background, PALETTE.muted, 0.16) : mixCol(PALETTE.background, '#000000', 0.28),
+  oceanPlinth: mixCol(PALETTE.blue, PALETTE.background, _light ? 0.28 : 0.65),
+  oceanGlyph: mixCol(PALETTE.blue, PALETTE.cyan, 0.42).lerp(col(_light ? '#000000' : '#ffffff'), _light ? 0.12 : 0.14),
+  riverGlyph: mixCol(PALETTE.cyan, PALETTE.blue, 0.22).lerp(col('#ffffff'), _light ? 0.02 : 0.22),
+  marshGlyph: mixCol(PALETTE.green, PALETTE.cyan, 0.48),
+  paddyGlyph: mixCol(PALETTE.cyan, PALETTE.green, 0.56),
+  fieldGlyph: mixCol(PALETTE.green, PALETTE.yellow, 0.36),
+  bambooGlyph: mixCol(PALETTE.green, PALETTE.cyan, 0.16).lerp(col(_light ? '#000000' : '#ffffff'), _light ? 0.12 : 0.12),
+  cedarGlyph: mixCol(PALETTE.green, PALETTE.cyan, 0.28).lerp(col('#000000'), _light ? 0.28 : 0.18),
+  sakuraGlyph: mixCol(PALETTE.magenta, PALETTE.red, 0.44).lerp(col('#ffffff'), _light ? 0.08 : 0.26),
+  autumnGlyph1: mixCol(PALETTE.orange, PALETTE.red, 0.45),
+  autumnGlyph2: mixCol(PALETTE.yellow, PALETTE.orange, 0.48),
+  mountainGlyph: mixCol(PALETTE.yellow, PALETTE.green, 0.45).lerp(col('#000000'), _light ? 0.24 : 0.2),
+  rockGlyph: mixCol(PALETTE.muted, PALETTE.foreground, _light ? 0.15 : 0.45),
+  snowGlyph: mixCol(PALETTE.foreground, '#ffffff', _light ? 0.85 : 0.92),
+  pathGlyph: mixCol(PALETTE.yellow, PALETTE.foreground, 0.45),
+  villageGlyph: mixCol(PALETTE.orange, PALETTE.yellow, 0.45),
+  bridgeGlyph: mixCol(PALETTE.orange, PALETTE.yellow, 0.32),
+  onsenGlyph: mixCol(PALETTE.cyan, '#ffffff', _light ? 0.05 : 0.35),
+  toriiGlyph: mixCol(PALETTE.red, PALETTE.orange, 0.18),
+  playerGlyph: mixCol(PALETTE.yellow, '#ffffff', _light ? 0.0 : 0.22),
+  tentGlyph: mixCol(PALETTE.foreground, '#ffffff', 0.72),
+  flameGlyph: mixCol(PALETTE.orange, PALETTE.yellow, 0.42),
+  emberGlyph: col(PALETTE.yellow),
+  skyMorning: mixCol(PALETTE.background, PALETTE.cyan, _light ? 0.14 : 0.14),
+  skyDay: mixCol(PALETTE.background, PALETTE.blue, _light ? 0.16 : 0.2),
+  skySunset: mixCol(PALETTE.background, PALETTE.orange, _light ? 0.22 : 0.22),
+  skyNight: mixCol(PALETTE.background, PALETTE.blue, _light ? 0.28 : 0.08).lerp(col('#000000'), _light ? 0.08 : 0.3),
 };
 
-// --- Biome Registry (inspired directly by src/terrain.rs) ---
+// Exact 18 Japanese terrain types & roguelike glyphs from src/terrain.rs!
 const BIOME = {
   OCEAN: 0, MARSH: 1, PADDY: 2, FIELD: 3, BAMBOO: 4, CEDAR: 5,
-  SAKURA: 6, AUTUMN: 7, MOUNTAIN: 8, ROCK: 9, SNOW: 10, RIVER: 11, PATH: 12, BRIDGE: 13,
+  SAKURA: 6, AUTUMN: 7, MOUNTAIN: 8, ROCK: 9, SNOW: 10, RIVER: 11,
+  PATH: 12, BRIDGE: 13, VILLAGE: 14, ONSEN: 15, TORII: 16, PASS: 17,
 };
 const BIOME_INFO = [
-  { en: 'Coastal Sea', ja: '海', cost: 0, speed: 0, passable: false },
-  { en: 'Reed Marsh', ja: '沼', cost: 2.1, speed: 0.78, passable: true },
-  { en: 'Rice Paddy', ja: '水田', cost: 1.5, speed: 0.88, passable: true },
-  { en: 'Sunlit Meadow', ja: '畑', cost: 1.05, speed: 1.0, passable: true },
-  { en: 'Bamboo Grove', ja: '竹林', cost: 1.35, speed: 0.94, passable: true },
-  { en: 'Cedar Forest', ja: '杉林', cost: 1.4, speed: 0.92, passable: true },
-  { en: 'Sakura Hills', ja: '桜', cost: 1.0, speed: 1.02, passable: true },
-  { en: 'Autumn Maples', ja: '紅葉', cost: 1.35, speed: 0.95, passable: true },
-  { en: 'Mountain Slope', ja: '山腹', cost: 1.85, speed: 0.84, passable: true },
-  { en: 'Rocky Crags', ja: '岩場', cost: 2.05, speed: 0.78, passable: true },
-  { en: 'Snow Summit', ja: '雪嶺', cost: 2.3, speed: 0.76, passable: true },
-  { en: 'Mountain River', ja: '川', cost: 2.4, speed: 0.62, passable: true },
-  { en: 'Stone Trail', ja: '道', cost: 0.65, speed: 1.16, passable: true },
-  { en: 'Timber Bridge', ja: '橋', cost: 0.6, speed: 1.18, passable: true },
+  { sym: '▓', en: 'Ocean', ja: '海', cost: 0, speed: 0, passable: false },
+  { sym: '≋', en: 'Marsh', ja: '沼', cost: 2.3, speed: 0.76, passable: true },
+  { sym: '░', en: 'Rice Paddy', ja: '水田', cost: 1.65, speed: 0.88, passable: true },
+  { sym: '▒', en: 'Field', ja: '畑', cost: 1.15, speed: 1.0, passable: true },
+  { sym: '║', en: 'Bamboo Forest', ja: '竹林', cost: 1.45, speed: 0.94, passable: true },
+  { sym: '♣', en: 'Cedar Forest', ja: '杉林', cost: 1.45, speed: 0.92, passable: true },
+  { sym: '•', en: 'Cherry Blossom', ja: '桜', cost: 1.0, speed: 1.04, passable: true },
+  { sym: '♠', en: 'Autumn Forest', ja: '紅葉', cost: 1.45, speed: 0.94, passable: true },
+  { sym: '▲', en: 'Mountain Side', ja: '山腹', cost: 1.9, speed: 0.84, passable: true },
+  { sym: '^', en: 'Rocky Slope', ja: '岩場', cost: 2.0, speed: 0.8, passable: true },
+  { sym: '▲', en: 'Snow Cap', ja: '雪嶺', cost: 2.4, speed: 0.76, passable: true },
+  { sym: '~', en: 'River', ja: '川', cost: 2.6, speed: 0.62, passable: true },
+  { sym: '·', en: 'Path', ja: '道', cost: 0.75, speed: 1.16, passable: true },
+  { sym: '=', en: 'Bridge', ja: '橋', cost: 0.7, speed: 1.18, passable: true },
+  { sym: '⌂', en: 'Village', ja: '村', cost: 0.8, speed: 1.1, passable: true },
+  { sym: '◎', en: 'Hot Spring', ja: '温泉', cost: 0.8, speed: 1.0, passable: true },
+  { sym: '⛩', en: 'Torii Gate', ja: '鳥居', cost: 0.8, speed: 1.05, passable: true },
+  { sym: '~', en: 'Mountain Pass', ja: '峠', cost: 1.15, speed: 1.0, passable: true },
 ];
 
-// --- World Constants ---
-const WORLD_SIZE = 156;
+// --- World Grid Constants ---
+const GRID = 68;            // 68 x 68 roguelike tiles -> big, crisp, luminous glyphs!
+const TILE = 1.65;          // world units per roguelike tile
+const WORLD_SIZE = GRID * TILE;
 const HALF_WORLD = WORLD_SIZE / 2;
-const GRID = 112;
-const CELL = WORLD_SIZE / GRID;
-const SEA_LEVEL = 0.0;
+const ELEV_STEP = 0.78;     // crisp 3D elevation height per level (0..10)
 const MAX_STAMINA = 100;
 const MAX_WOOD = 6;
-const DAY_DURATION = 150; // full day/night cycle in seconds
+const DAY_DURATION = 150;
 
-// --- Scene Containers & Reusable Resources ---
+// --- Scene & Reusable Assets ---
 let composer = null, bloomPass = null;
-let worldGroup = null;
-let terrainMesh = null, waterMesh = null, cloudsGroup = null;
-let hikerGroup = null, campGroup = null, waypointMesh = null;
-let hikerParts = {}, campParts = {};
-let hikerLanternLight = null, campLight = null;
-let sharedGeo = {}, sharedMat = {}, textures = {};
+let worldGroup = null, pickPlaneMesh = null;
+let playerGroup = null, playerParts = {}, playerLanternLight = null;
+let campGroup = null, campParts = {}, campLight = null;
+let waypointMesh = null, burstSystem = null;
 
-// Dynamic per-round world data
+let glyphTex = {};          // crisp high-DPI CanvasTextures for every roguelike glyph
+let sharedGeo = {}, sharedMat = {};
+
+// Dynamic Island State
 let worldSeed = 1;
-let heights = null;     // Float32Array((GRID+1)*(GRID+1))
-let biomes = null;      // Uint8Array((GRID+1)*(GRID+1))
-let riverMask = null;   // Uint8Array((GRID+1)*(GRID+1))
-let pathMask = null;    // Uint8Array((GRID+1)*(GRID+1))
-let bridgeMask = null;  // Uint8Array((GRID+1)*(GRID+1))
-let visitedCells = null;// Uint8Array(24*24) for exploration tracking
+let elevGrid = null;        // Uint8Array(GRID*GRID) 0..10
+let heightGrid = null;      // Float32Array(GRID*GRID) smoothed/terraced y
+let biomeGrid = null;       // Uint8Array(GRID*GRID)
+let visitedCells = null;    // Uint8Array(24*24)
 
-let shrines = [];       // 5 sacred Torii shrines
-let onsens = [];        // 3 steaming hot springs
-let villages = [];      // 2 mountain villages
-let pickups = [];       // forageable firewood / chestnut bundles
-let bridges = [];       // arched timber bridges
-let dynamicProps = [];  // animated meshes (lanterns, steam, shrine beacons, water ripples)
-
-// Particles
-let petalSystem = null, fireflySystem = null, snowSystem = null, burstSystem = null;
+let shrines = [], onsens = [], villages = [], pickups = [], bridges = [];
+let waterInst = null, riverInst = null;
+let waterTileIndices = [], riverTileIndices = [];
+let swayGlyphMeshes = [];   // InstancedMeshes that sway softly in mountain breeze
+let steamSprites = [];
+let petalSystem = null, fireflySystem = null, snowSystem = null, cloudSprites = [];
 let burstParticles = [];
-let steamPuffs = [];
 
-// Player & Gameplay State
+// Player State
 let player = {
   x: 0, z: 0, y: 2, vx: 0, vz: 0, facing: 0,
   stamina: MAX_STAMINA, wood: MAX_WOOD,
   camping: false, campTimer: 0, campBrewed: false, campX: 0, campZ: 0, campY: 0,
   onsenBuff: 0, stridePhase: 0, stepDistAccum: 0,
-  celebrateTimer: 0, breathTimer: 0,
-  targetX: null, targetZ: null,
-  lastBiome: -1, campsPitched: 0, onsenSoaks: 0, peakAlt: 0,
+  celebrateTimer: 0, targetX: null, targetZ: null,
+  lastBiome: -1, lastElev: -1, campsPitched: 0, onsenSoaks: 0, peakAlt: 0,
   foraged: 0, exploredCount: 0,
 };
-let timeOfDay = 0.24; // 0..1 (0.22 morning, 0.45 noon, 0.72 sunset, 0.90 starry night)
+let timeOfDay = 0.26;
 let dayCount = 1;
 let scenicCam = false;
-let camPos = new THREE.Vector3(0, 22, 28);
+let camPos = new THREE.Vector3(0, 22, 24);
 let camTarget = new THREE.Vector3(0, 2, 0);
 let toastTimer = 0;
 let minimapStaticCanvas = null;
 let campfireCrackleTimer = 0;
-let ambientWindTimer = 0;
 let saveCooldown = 0;
 let hasSavedRun = false;
 let titleOrbitAngle = 0;
+let _firstLoad = true;
 
-// --- Procedural Canvas Textures ---
-function makeTerrainTexture() {
+// --- High-DPI Crisp Roguelike Glyph CanvasTexture Generator ---
+// Renders razor-sharp white glyphs with a clean subtle rim shadow so every glyph
+// can be tinted by PALETTE + per-tile natural variation and NEVER renders missing boxes!
+function makeGlyphTexture(char, opts = {}) {
+  const size = 160;
   const c = document.createElement('canvas');
-  c.width = 256; c.height = 256;
+  c.width = size; c.height = size;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, 256, 256);
-  // Subtle organic paper/grain & grass tuft speckles
-  let s = 1337;
-  const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-  for (let i = 0; i < 2400; i++) {
-    const x = r() * 256, y = r() * 256, v = 228 + Math.floor(r() * 28);
-    ctx.fillStyle = `rgb(${v},${v},${v})`;
-    ctx.fillRect(x, y, 2 + r() * 2, 2 + r() * 3);
-  }
-  ctx.strokeStyle = 'rgba(0,0,0,0.035)';
-  ctx.lineWidth = 1;
-  for (let i = 0; i < 260; i++) {
-    const x = r() * 256, y = r() * 256;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (r() - 0.5) * 6, y - 4 - r() * 5); ctx.stroke();
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(20, 20);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
+  ctx.clearRect(0, 0, size, size);
 
-function makeWaterTexture() {
-  const c = document.createElement('canvas');
-  c.width = 256; c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#e8f4f8';
-  ctx.fillRect(0, 0, 256, 256);
-  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-  ctx.lineWidth = 2;
-  for (let y = 12; y < 256; y += 22) {
+  const strokeCol = _light ? 'rgba(18, 20, 28, 0.42)' : 'rgba(0, 0, 0, 0.72)';
+
+  if (char === 'TORII') {
+    // Crisp handcrafted geometric Torii Gate glyph (matches monospace roguelike line weight!)
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const drawTorii = () => {
+      // Curved kasagi top beam
+      ctx.beginPath();
+      ctx.moveTo(18, 36);
+      ctx.quadraticCurveTo(80, 50, 142, 36);
+      ctx.lineTo(136, 54);
+      ctx.quadraticCurveTo(80, 64, 24, 54);
+      ctx.closePath();
+      ctx.fill();
+      // Nuki crossbeam
+      ctx.fillRect(30, 74, 100, 13);
+      // Center tablet
+      ctx.fillRect(72, 54, 16, 22);
+      // Twin pillars
+      ctx.fillRect(42, 54, 16, 88);
+      ctx.fillRect(102, 54, 16, 88);
+      // Pillar feet
+      ctx.fillRect(38, 134, 24, 10);
+      ctx.fillRect(98, 134, 24, 10);
+    };
+    ctx.shadowColor = strokeCol;
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = '#ffffff';
+    drawTorii();
+  } else if (char === 'TENT') {
+    // Crisp roguelike camp tent △ with glowing doorway cutout!
+    ctx.shadowColor = strokeCol;
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    for (let x = 0; x <= 256; x += 16) {
-      const wy = y + Math.sin(x * 0.098 + y) * 3.5;
-      if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
-    }
+    ctx.moveTo(80, 22);
+    ctx.lineTo(142, 138);
+    ctx.lineTo(18, 138);
+    ctx.closePath();
+    ctx.fill();
+    // Doorway notch
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.moveTo(80, 72);
+    ctx.lineTo(104, 138);
+    ctx.lineTo(56, 138);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    // Crisp ridge pole cross
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(68, 12); ctx.lineTo(80, 28); ctx.lineTo(92, 12);
     ctx.stroke();
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(16, 16);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-function makeCanvasFabricTexture() {
-  const c = document.createElement('canvas');
-  c.width = 128; c.height = 128;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, 128, 128);
-  ctx.fillStyle = 'rgba(0,0,0,0.06)';
-  for (let i = 0; i < 128; i += 4) {
-    ctx.fillRect(i, 0, 1, 128);
-    ctx.fillRect(0, i, 128, 1);
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 3);
-  return tex;
-}
-
-function makeBambooTexture() {
-  const c = document.createElement('canvas');
-  c.width = 64; c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, 64, 256);
-  // Subtle bamboo stalk segments & lighter node rings
-  for (let y = 0; y < 256; y += 42) {
-    const g = ctx.createLinearGradient(0, y, 0, y + 42);
-    g.addColorStop(0, '#d8e4d0');
-    g.addColorStop(0.12, '#ffffff');
-    g.addColorStop(0.88, '#eef6e8');
-    g.addColorStop(1, '#c2d4b8');
+  } else if (char === 'BEACON') {
+    const g = ctx.createLinearGradient(0, 0, 0, size);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.45, 'rgba(255,255,255,0.28)');
+    g.addColorStop(0.85, 'rgba(255,255,255,0.75)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g;
-    ctx.fillRect(0, y, 64, 42);
-    ctx.fillStyle = 'rgba(0,0,0,0.16)';
-    ctx.fillRect(0, y, 64, 2);
+    ctx.fillRect(0, 0, size, size);
+  } else if (char === 'DOT') {
+    const g = ctx.createRadialGradient(80, 80, 6, 80, 80, 72);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.5, 'rgba(255,255,255,0.7)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  } else {
+  const fontSize = opts.size ?? 116;
+    const weight = opts.weight ?? 800;
+    const fontFamily = opts.font ?? '"DejaVu Sans Mono", "Liberation Mono", ui-monospace, monospace';
+    ctx.font = `${weight} ${fontSize}px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = opts.outline ?? 10;
+    ctx.strokeStyle = strokeCol;
+    if (opts.scaleX) {
+      ctx.save();
+      ctx.translate(size / 2, size / 2 + (opts.dy ?? 4));
+      ctx.scale(opts.scaleX, 1);
+      ctx.strokeText(char, 0, 0);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(char, 0, 0);
+      ctx.restore();
+    } else {
+      ctx.strokeText(char, size / 2, size / 2 + (opts.dy ?? 4));
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(char, size / 2, size / 2 + (opts.dy ?? 4));
+    }
   }
+
   const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
   return tex;
 }
 
-function makeFoliageTexture() {
+// Subtle ASCII grid tile top surface texture so terraced tiles have crisp roguelike tactile grain
+function makeTilePlinthTexture() {
   const c = document.createElement('canvas');
   c.width = 128; c.height = 128;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, 128, 128);
-  let s = 4242;
-  const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-  for (let i = 0; i < 420; i++) {
-    const x = r() * 128, y = r() * 128, rad = 3 + r() * 6;
-    const v = 212 + Math.floor(r() * 43);
-    ctx.fillStyle = `rgb(${v},${v},${v})`;
-    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
-  }
+  ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, 124, 124);
+  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  ctx.fillRect(6, 6, 116, 12);
   const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
-function makeBeaconTexture() {
-  const c = document.createElement('canvas');
-  c.width = 64; c.height = 256;
-  const ctx = c.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0, 'rgba(255,255,255,0)');
-  g.addColorStop(0.35, 'rgba(255,255,255,0.22)');
-  g.addColorStop(0.75, 'rgba(255,255,255,0.68)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 64, 256);
-  // Subtle vertical light streaks
-  ctx.fillStyle = 'rgba(255,255,255,0.22)';
-  ctx.fillRect(14, 40, 6, 180);
-  ctx.fillRect(38, 60, 8, 170);
-  return new THREE.CanvasTexture(c);
+// --- Seeded Noise & RNG ---
+function makeRng(seedVal) {
+  let s = seedVal >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), s | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-function makeSoftDotTexture() {
-  const c = document.createElement('canvas');
-  c.width = 64; c.height = 64;
-  const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.45, 'rgba(255,255,255,0.75)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 64, 64);
-  return new THREE.CanvasTexture(c);
-}
-
-// --- Seeded 2D Value/Smooth Noise (deterministic per island seed) ---
 function createNoise2D(rng) {
   const perm = new Uint8Array(512);
   const p = new Uint8Array(256);
@@ -678,55 +672,35 @@ function createNoise2D(rng) {
   for (let i = 0; i < 512; i++) perm[i] = p[i & 255];
   const fade = t => t * t * t * (t * (t * 6 - 15) + 10);
   const lerp = (a, b, t) => a + (b - a) * t;
-  const grad = (h, x, y) => {
-    const u = (h & 1) ? -x : x;
-    const v = (h & 2) ? -y : y;
-    return u + v;
-  };
+  const grad = (h, x, y) => ((h & 1) ? -x : x) + ((h & 2) ? -y : y);
   return (x, y) => {
     const X = Math.floor(x) & 255, Y = Math.floor(y) & 255;
     const xf = x - Math.floor(x), yf = y - Math.floor(y);
     const u = fade(xf), v = fade(yf);
     const aa = perm[perm[X] + Y], ab = perm[perm[X] + Y + 1];
     const ba = perm[perm[X + 1] + Y], bb = perm[perm[X + 1] + Y + 1];
-    const x1 = lerp(grad(aa, xf, yf), grad(ba, xf - 1, yf), u);
-    const x2 = lerp(grad(ab, xf, yf - 1), grad(bb, xf - 1, yf - 1), u);
-    return lerp(x1, x2, v) * 0.5;
+    return lerp(lerp(grad(aa, xf, yf), grad(ba, xf - 1, yf), u), lerp(grad(ab, xf, yf - 1), grad(bb, xf - 1, yf - 1), u), v) * 0.5;
   };
 }
 
-function makeRng(seedVal) {
-  let s = seedVal >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(s ^ (s >>> 15), s | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-// --- Rich Japanese Audio Synthesis ---
+// --- Rich Japanese Pentatonic Audio Synthesis ---
 const PENTA = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00];
 function playKoto(freq, dur = 0.65, vol = 0.11, delay = 0) {
   if (_muted || _audio?.state !== 'running') return;
   const t = _audio.currentTime + delay;
   const osc = _audio.createOscillator(), osc2 = _audio.createOscillator(), gain = _audio.createGain();
-  osc.type = 'triangle';
-  osc2.type = 'sine';
-  osc.frequency.setValueAtTime(freq, t);
-  osc2.frequency.setValueAtTime(freq * 2, t);
+  osc.type = 'triangle'; osc2.type = 'sine';
+  osc.frequency.setValueAtTime(freq, t); osc2.frequency.setValueAtTime(freq * 2, t);
   gain.gain.setValueAtTime(0.0001, t);
   gain.gain.linearRampToValueAtTime(vol, t + 0.012);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  const g2 = _audio.createGain(); g2.gain.value = 0.28;
+  const g2 = _audio.createGain(); g2.gain.value = 0.25;
   osc.connect(gain); osc2.connect(g2).connect(gain); gain.connect(_audio.destination);
-  osc.start(t); osc2.start(t);
-  osc.stop(t + dur + 0.02); osc2.stop(t + dur + 0.02);
+  osc.start(t); osc2.start(t); osc.stop(t + dur + 0.02); osc2.stop(t + dur + 0.02);
 }
 
 function playShrineBell() {
   if (_muted || _audio?.state !== 'running') return;
-  // Resonant Suzu shrine bell + ascending Japanese Yo pentatonic arpeggio
   const t = _audio.currentTime;
   for (const [f, v, d] of [[220, 0.16, 1.5], [440, 0.1, 1.2], [659.25, 0.06, 0.9]]) {
     const o = _audio.createOscillator(), g = _audio.createGain();
@@ -739,15 +713,15 @@ function playShrineBell() {
 }
 
 function playOnsenSound() {
-  noise(0.35, 0.07, 750);
+  noise(0.32, 0.07, 750);
   [0, 2, 4, 6].forEach((idx, i) => playKoto(PENTA[idx], 0.9, 0.08, i * 0.11));
 }
 
 function playCampPitchSound() {
-  noise(0.14, 0.11, 900);
-  playKoto(PENTA[0], 0.7, 0.09, 0.05);
-  playKoto(PENTA[3], 0.7, 0.08, 0.16);
-  playKoto(PENTA[4], 0.9, 0.09, 0.28);
+  noise(0.14, 0.1, 900);
+  playKoto(PENTA[0], 0.7, 0.09, 0.04);
+  playKoto(PENTA[3], 0.7, 0.08, 0.15);
+  playKoto(PENTA[4], 0.9, 0.09, 0.26);
 }
 
 function playFootstep(biome, uphill) {
@@ -755,19 +729,22 @@ function playFootstep(biome, uphill) {
     sound(uphill ? 145 : 165, 0.045, 'triangle', 110, 0.045);
     noise(0.03, 0.035, 900);
   } else if (biome === BIOME.PATH) {
-    noise(0.032, 0.045, 2200);
+    noise(0.03, 0.045, 2200);
   } else if (biome === BIOME.SNOW) {
-    noise(0.055, 0.055, 1100);
+    noise(0.05, 0.05, 1100);
   } else if (biome === BIOME.RIVER || biome === BIOME.PADDY || biome === BIOME.MARSH) {
-    noise(0.06, 0.05, 1600);
+    noise(0.055, 0.048, 1600);
     sound(360, 0.04, 'sine', 520, 0.02);
   } else {
-    noise(0.038, 0.038, 1250);
+    noise(0.036, 0.036, 1250);
   }
 }
 
-// --- Toast Notification ---
-function showToast(main, sub = '', duration = 3.8) {
+function setLog(msg) {
+  $('log-line').textContent = `> ${msg}`;
+}
+
+function showToast(main, sub = '', duration = 3.6) {
   const el = $('toast');
   el.textContent = main;
   if (sub) {
@@ -780,127 +757,132 @@ function showToast(main, sub = '', duration = 3.8) {
   toastTimer = duration;
 }
 
-// --- Grid & Terrain Sampling Helpers ---
-const gridIdx = (gx, gz) => gz * (GRID + 1) + gx;
-const worldToGrid = v => (v + HALF_WORLD) / CELL;
-const gridToWorld = g => g * CELL - HALF_WORLD;
+// --- Grid Sampling Helpers ---
+const tileIdx = (gx, gz) => gz * GRID + gx;
+const worldToGrid = v => (v + HALF_WORLD) / TILE - 0.5;
+const gridToWorld = g => (g + 0.5) * TILE - HALF_WORLD;
+
+function getTileCoords(wx, wz) {
+  return [
+    THREE.MathUtils.clamp(Math.round(worldToGrid(wx)), 0, GRID - 1),
+    THREE.MathUtils.clamp(Math.round(worldToGrid(wz)), 0, GRID - 1),
+  ];
+}
 
 function sampleHeight(wx, wz) {
-  const gx = THREE.MathUtils.clamp(worldToGrid(wx), 0, GRID - 0.001);
-  const gz = THREE.MathUtils.clamp(worldToGrid(wz), 0, GRID - 0.001);
+  const gx = THREE.MathUtils.clamp(worldToGrid(wx), 0, GRID - 1.001);
+  const gz = THREE.MathUtils.clamp(worldToGrid(wz), 0, GRID - 1.001);
   const x0 = Math.floor(gx), z0 = Math.floor(gz);
   const tx = gx - x0, tz = gz - z0;
-  const h00 = heights[gridIdx(x0, z0)];
-  const h10 = heights[gridIdx(x0 + 1, z0)];
-  const h01 = heights[gridIdx(x0, z0 + 1)];
-  const h11 = heights[gridIdx(x0 + 1, z0 + 1)];
-  const a = h00 + (h10 - h00) * tx;
-  const b = h01 + (h11 - h01) * tx;
-  return a + (b - a) * tz;
+  const h00 = heightGrid[tileIdx(x0, z0)];
+  const h10 = heightGrid[tileIdx(x0 + 1, z0)];
+  const h01 = heightGrid[tileIdx(x0, z0 + 1)];
+  const h11 = heightGrid[tileIdx(x0 + 1, z0 + 1)];
+  return (h00 + (h10 - h00) * tx) * (1 - tz) + (h01 + (h11 - h01) * tx) * tz;
 }
 
 function sampleBiome(wx, wz) {
-  const gx = THREE.MathUtils.clamp(Math.round(worldToGrid(wx)), 0, GRID);
-  const gz = THREE.MathUtils.clamp(Math.round(worldToGrid(wz)), 0, GRID);
-  const idx = gridIdx(gx, gz);
-  if (bridgeMask[idx]) return BIOME.BRIDGE;
-  if (pathMask[idx]) return BIOME.PATH;
-  return biomes[idx];
+  const [gx, gz] = getTileCoords(wx, wz);
+  return biomeGrid[tileIdx(gx, gz)];
 }
 
-// --- Build Reusable Geometries & Materials Once ---
+function sampleElev(wx, wz) {
+  const [gx, gz] = getTileCoords(wx, wz);
+  return elevGrid[tileIdx(gx, gz)];
+}
+
+// --- Build Shared Roguelike Glyph Textures, Materials & Reusable Actors Once ---
 function build() {
-  textures.terrain = makeTerrainTexture();
-  textures.water = makeWaterTexture();
-  textures.canvas = makeCanvasFabricTexture();
-  textures.bamboo = makeBambooTexture();
-  textures.foliage = makeFoliageTexture();
-  textures.beacon = makeBeaconTexture();
-  textures.dot = makeSoftDotTexture();
+  // Generate crisp high-DPI textures for EVERY roguelike character from src/terrain.rs!
+  glyphTex = {
+    player: makeGlyphTexture('@', { size: 118, weight: 900, outline: 12, scaleX: 1.15 }),
+    snow: makeGlyphTexture('▲', { size: 118, weight: 800, outline: 10 }),
+    mountain: makeGlyphTexture('▲', { size: 116, weight: 800, outline: 10 }),
+    rock: makeGlyphTexture('^', { size: 128, weight: 900, dy: 18, outline: 12 }),
+    bamboo: makeGlyphTexture('║', { size: 126, weight: 800, outline: 10 }),
+    cedar: makeGlyphTexture('♣', { size: 120, weight: 800, outline: 10 }),
+    autumn: makeGlyphTexture('♠', { size: 120, weight: 800, outline: 10 }),
+    sakura: makeGlyphTexture('•', { size: 88, weight: 900, outline: 6 }),
+    sakuraFlower: makeGlyphTexture('❀', { size: 106, weight: 700, outline: 8 }),
+    paddy: makeGlyphTexture('░', { size: 128, weight: 700, outline: 4 }),
+    field: makeGlyphTexture('▒', { size: 128, weight: 700, outline: 4 }),
+    path: makeGlyphTexture('·', { size: 116, weight: 900, outline: 6 }),
+    village: makeGlyphTexture('⌂', { size: 122, weight: 800, outline: 11, scaleX: 1.18 }),
+    ocean: makeGlyphTexture('▓', { size: 128, weight: 700, outline: 3 }),
+    river: makeGlyphTexture('~', { size: 126, weight: 900, outline: 8 }),
+    marsh: makeGlyphTexture('≋', { size: 120, weight: 800, outline: 8 }),
+    onsen: makeGlyphTexture('◎', { size: 122, weight: 800, outline: 10 }),
+    torii: makeGlyphTexture('TORII'),
+    bridge: makeGlyphTexture('=', { size: 128, weight: 900, outline: 10 }),
+    tent: makeGlyphTexture('TENT'),
+    flame: makeGlyphTexture('*', { size: 132, weight: 900, dy: 14, outline: 12 }),
+    pickup: makeGlyphTexture('+', { size: 116, weight: 900, outline: 10 }),
+    steam: makeGlyphTexture('~', { size: 112, weight: 700, outline: 6 }),
+    beacon: makeGlyphTexture('BEACON'),
+    dot: makeGlyphTexture('DOT'),
+    plinth: makeTilePlinthTexture(),
+  };
 
-  // Shared Geometries (handcrafted silhouettes)
-  const bambooLeafGeo = new THREE.ConeGeometry(0.68, 1.35, 5);
-  bambooLeafGeo.scale(1.25, 0.36, 0.65); // Airy graceful horizontal bamboo frond cluster
+  // Shared Geometries
   sharedGeo = {
-    bambooStalk: new THREE.CylinderGeometry(0.085, 0.115, 1, 7),
-    bambooLeaf: bambooLeafGeo,
-    cedarTrunk: new THREE.CylinderGeometry(0.14, 0.24, 1.4, 6),
-    cedarCone1: new THREE.ConeGeometry(1.18, 2.35, 7),
-    cedarCone2: new THREE.ConeGeometry(0.9, 2.0, 7),
-    cedarCone3: new THREE.ConeGeometry(0.58, 1.5, 7),
-    treeTrunk: new THREE.CylinderGeometry(0.14, 0.28, 1.75, 6),
-    foliageBlob: new THREE.DodecahedronGeometry(1.0, 1),
-    rock: new THREE.DodecahedronGeometry(1.0, 0),
-    grassTuft: new THREE.ConeGeometry(0.16, 0.52, 4),
-    cloudPuff: new THREE.IcosahedronGeometry(1, 1),
-    steamPuff: new THREE.IcosahedronGeometry(0.42, 1),
-    pickupLog: new THREE.CylinderGeometry(0.12, 0.12, 0.85, 6),
-    lanternBox: new THREE.BoxGeometry(0.4, 0.45, 0.4),
+    plinth: new THREE.BoxGeometry(TILE * 0.99, 1, TILE * 0.99),
+    groundQuad: new THREE.PlaneGeometry(TILE * 0.94, TILE * 0.94),
+    standQuad: new THREE.PlaneGeometry(TILE * 1.15, TILE * 1.15),
+    tallQuad: new THREE.PlaneGeometry(TILE * 1.18, TILE * 1.65),
+  };
+  sharedGeo.groundQuad.rotateX(-Math.PI / 2);
+
+  // Helper to create crisp standing or ground glyph materials with true biome-colored emissive glow!
+  const makeGlyphMat = (tex, { emissiveColor = '#000000', emissive = 0.25, ground = false, doubleSided = true } = {}) => {
+    return new THREE.MeshStandardMaterial({
+      map: tex,
+      transparent: true,
+      alphaTest: ground ? 0.08 : 0.22,
+      roughness: 0.52,
+      metalness: 0.04,
+      emissive: emissiveColor,
+      emissiveMap: tex,
+      emissiveIntensity: _light ? emissive * 0.18 : emissive,
+      side: doubleSided ? THREE.DoubleSide : THREE.FrontSide,
+    });
   };
 
-  // Shared Materials
   sharedMat = {
-    terrain: new THREE.MeshStandardMaterial({
-      vertexColors: true, map: textures.terrain, roughness: 0.88, metalness: 0.02, flatShading: false,
-    }),
-    water: new THREE.MeshStandardMaterial({
-      color: COLORS.oceanShallow, map: textures.water, roughness: 0.16, metalness: 0.14,
-      transparent: true, opacity: 0.86,
-    }),
-    river: new THREE.MeshStandardMaterial({
-      color: COLORS.river, map: textures.water, roughness: 0.14, metalness: 0.12,
-      emissive: COLORS.river, emissiveIntensity: _light ? 0.06 : 0.16,
-      transparent: true, opacity: 0.88,
-    }),
-    bambooStalk: new THREE.MeshStandardMaterial({ color: COLORS.bamboo, map: textures.bamboo, roughness: 0.5 }),
-    bambooLeaf: new THREE.MeshStandardMaterial({ color: mixCol(PALETTE.green, PALETTE.yellow, 0.15).lerp(col('#000000'), 0.12), map: textures.foliage, roughness: 0.72, flatShading: true }),
-    bark: new THREE.MeshStandardMaterial({ color: COLORS.wood, roughness: 0.9 }),
-    cedar: new THREE.MeshStandardMaterial({ color: COLORS.cedar, map: textures.foliage, roughness: 0.82, flatShading: true }),
-    sakura: new THREE.MeshStandardMaterial({
-      color: COLORS.sakura, map: textures.foliage, roughness: 0.68, flatShading: true,
-      emissive: COLORS.sakura, emissiveIntensity: _light ? 0.02 : 0.08,
-    }),
-    sakuraDeep: new THREE.MeshStandardMaterial({ color: COLORS.sakuraDeep, map: textures.foliage, roughness: 0.7, flatShading: true }),
-    autumn1: new THREE.MeshStandardMaterial({ color: COLORS.autumn1, map: textures.foliage, roughness: 0.74, flatShading: true }),
-    autumn2: new THREE.MeshStandardMaterial({ color: COLORS.autumn2, map: textures.foliage, roughness: 0.74, flatShading: true }),
-    rock: new THREE.MeshStandardMaterial({ color: COLORS.rock, roughness: 0.92, flatShading: true }),
-    snowRock: new THREE.MeshStandardMaterial({ color: COLORS.snow, roughness: 0.65, flatShading: true }),
-    paddyRice: new THREE.MeshStandardMaterial({ color: mixCol(PALETTE.green, PALETTE.yellow, 0.35), roughness: 0.7 }),
-    torii: new THREE.MeshStandardMaterial({ color: COLORS.torii, roughness: 0.45, emissive: COLORS.torii, emissiveIntensity: _light ? 0.06 : 0.16 }),
-    toriiCap: new THREE.MeshStandardMaterial({ color: shadeCol(PALETTE.muted, -0.45), roughness: 0.6 }),
-    woodBridge: new THREE.MeshStandardMaterial({ color: COLORS.woodLight, roughness: 0.75 }),
-    plaster: new THREE.MeshStandardMaterial({ color: mixCol(PALETTE.foreground, '#ffffff', 0.68), roughness: 0.85 }),
-    thatch: new THREE.MeshStandardMaterial({ color: mixCol(PALETTE.yellow, PALETTE.orange, 0.3).lerp(col('#000000'), 0.36), roughness: 0.95 }),
-    shojiGlow: new THREE.MeshStandardMaterial({
-      color: COLORS.ember, emissive: COLORS.ember, emissiveIntensity: _light ? 0.45 : 1.35, roughness: 0.4,
-    }),
-    onsenWater: new THREE.MeshStandardMaterial({
-      color: COLORS.onsenPool, emissive: COLORS.onsenPool, emissiveIntensity: _light ? 0.15 : 0.48,
-      roughness: 0.15, transparent: true, opacity: 0.92,
-    }),
-    cloud: new THREE.MeshStandardMaterial({
-      color: mixCol(PALETTE.foreground, '#ffffff', 0.82), roughness: 0.95, transparent: true, opacity: _light ? 0.72 : 0.42, flatShading: true,
-    }),
-    steam: new THREE.MeshStandardMaterial({
-      color: '#ffffff', roughness: 1, transparent: true, opacity: 0.45, depthWrite: false,
-    }),
-    pickup: new THREE.MeshStandardMaterial({
-      color: COLORS.woodLight, emissive: COLORS.ember, emissiveIntensity: _light ? 0.18 : 0.55, roughness: 0.6,
-    }),
+    plinth: new THREE.MeshStandardMaterial({ map: glyphTex.plinth, roughness: 0.88, metalness: 0.04 }),
+    ocean: makeGlyphMat(glyphTex.ocean, { emissiveColor: COLORS.oceanGlyph, emissive: 0.28, ground: true, doubleSided: false }),
+    river: makeGlyphMat(glyphTex.river, { emissiveColor: COLORS.riverGlyph, emissive: 0.55, ground: true, doubleSided: false }),
+    marsh: makeGlyphMat(glyphTex.marsh, { emissiveColor: COLORS.marshGlyph, emissive: 0.22, ground: true, doubleSided: false }),
+    paddy: makeGlyphMat(glyphTex.paddy, { emissiveColor: COLORS.paddyGlyph, emissive: 0.22, ground: true, doubleSided: false }),
+    field: makeGlyphMat(glyphTex.field, { emissiveColor: COLORS.fieldGlyph, emissive: 0.15, ground: true, doubleSided: false }),
+    path: makeGlyphMat(glyphTex.path, { emissiveColor: COLORS.pathGlyph, emissive: 0.26, ground: true, doubleSided: false }),
+    bridge: makeGlyphMat(glyphTex.bridge, { emissiveColor: COLORS.bridgeGlyph, emissive: 0.35, ground: true, doubleSided: false }),
+    bamboo: makeGlyphMat(glyphTex.bamboo, { emissiveColor: COLORS.bambooGlyph, emissive: 0.3 }),
+    cedar: makeGlyphMat(glyphTex.cedar, { emissiveColor: COLORS.cedarGlyph, emissive: 0.22 }),
+    autumn: makeGlyphMat(glyphTex.autumn, { emissiveColor: COLORS.autumnGlyph1, emissive: 0.36 }),
+    sakura: makeGlyphMat(glyphTex.sakuraFlower, { emissiveColor: COLORS.sakuraGlyph, emissive: 0.34 }),
+    sakuraDot: makeGlyphMat(glyphTex.sakura, { emissiveColor: COLORS.sakuraGlyph, emissive: 0.24, ground: true, doubleSided: false }),
+    mountain: makeGlyphMat(glyphTex.mountain, { emissiveColor: COLORS.mountainGlyph, emissive: 0.18 }),
+    rock: makeGlyphMat(glyphTex.rock, { emissiveColor: COLORS.rockGlyph, emissive: 0.18 }),
+    snow: makeGlyphMat(glyphTex.snow, { emissiveColor: COLORS.snowGlyph, emissive: 0.32 }),
+    village: makeGlyphMat(glyphTex.village, { emissiveColor: COLORS.villageGlyph, emissive: 0.68 }),
+    onsen: makeGlyphMat(glyphTex.onsen, { emissiveColor: COLORS.onsenGlyph, emissive: 0.65, ground: true, doubleSided: false }),
+    torii: makeGlyphMat(glyphTex.torii, { emissiveColor: COLORS.toriiGlyph, emissive: 0.62 }),
+    pickup: makeGlyphMat(glyphTex.pickup, { emissiveColor: COLORS.emberGlyph, emissive: 0.75 }),
     beaconActive: new THREE.MeshBasicMaterial({
-      color: COLORS.ember, map: textures.beacon, transparent: true, opacity: _light ? 0.55 : 0.68, side: THREE.DoubleSide, depthWrite: false, blending: _light ? THREE.NormalBlending : THREE.AdditiveBlending,
+      color: COLORS.emberGlyph, map: glyphTex.beacon, transparent: true,
+      opacity: _light ? 0.5 : 0.62, side: THREE.DoubleSide, depthWrite: false,
+      blending: _light ? THREE.NormalBlending : THREE.AdditiveBlending,
     }),
-    beaconDone: new THREE.MeshBasicMaterial({
-      color: COLORS.sakura, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false,
+    steam: new THREE.MeshBasicMaterial({
+      color: '#ffffff', map: glyphTex.steam, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false,
     }),
-    stoneLantern: new THREE.MeshStandardMaterial({ color: COLORS.rock, roughness: 0.85 }),
   };
 
-  // Bloom in dark themes only (keeps light themes crisp & vivid)
+  // Subtle Bloom in Dark Themes Only (makes luminous ASCII/Unicode glyphs glow like a dream!)
   if (!_light && THREE.EffectComposer && THREE.RenderPass && THREE.UnrealBloomPass && THREE.OutputPass) {
     composer = new THREE.EffectComposer(renderer);
     composer.addPass(new THREE.RenderPass(scene, camera));
-    bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.32, 0.55, 0.76);
+    bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.34, 0.55, 0.72);
     composer.addPass(bloomPass);
     composer.addPass(new THREE.OutputPass());
   }
@@ -908,11 +890,12 @@ function build() {
   worldGroup = new THREE.Group();
   scene.add(worldGroup);
 
-  // Build reusable Hiker Character (expressive, unmistakable silhouette)
-  buildHiker();
-  // Build reusable Pitch-Anywhere Campsite (tent, campfire, kettle, chair)
-  buildCampsite();
-  // Build click-to-hike waypoint ring
+  // Build Iconic Glowing 3D Roguelike '@' Player Character!
+  buildPlayerGlyph();
+  // Build Cozy 3D Roguelike Campsite (△ Tent + * Crackling Campfire)
+  buildCampGlyphs();
+
+  // Click-to-hike glowing target reticle
   waypointMesh = new THREE.Mesh(
     new THREE.RingGeometry(0.45, 0.68, 24),
     new THREE.MeshBasicMaterial({ color: PALETTE.accent, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }),
@@ -921,21 +904,18 @@ function build() {
   waypointMesh.visible = false;
   scene.add(waypointMesh);
 
-  // Build Burst Particle System (shrine stamps, pickups, campfire sparks)
+  // Burst particle system (shrine stamps, firewood forage, campfire sparks)
   const burstGeo = new THREE.BufferGeometry();
   const burstMax = 160;
   burstGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(burstMax * 3), 3));
   burstGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(burstMax * 3), 3));
   burstSystem = new THREE.Points(burstGeo, new THREE.PointsMaterial({
-    size: 0.55, map: textures.dot, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false,
+    size: 0.65, map: glyphTex.dot, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false,
   }));
   burstSystem.frustumCulled = false;
   scene.add(burstSystem);
 
-  // Title buttons
-  $('btn-start').addEventListener('click', () => {
-    if (state === 'title') startRound();
-  });
+  $('btn-start').addEventListener('click', () => { if (state === 'title') startRound(); });
   $('btn-fresh').addEventListener('click', () => {
     if (state === 'title') {
       if (!FIXED_SEED) saved.remove('state');
@@ -945,283 +925,148 @@ function build() {
   });
 }
 
-function buildHiker() {
-  hikerGroup = new THREE.Group();
+function buildPlayerGlyph() {
+  playerGroup = new THREE.Group();
+
+  // Layered 3D '@' Token (front glowing glyph + subtle dark extruded depth layers so it reads as solid 3D!)
   const body = new THREE.Group();
-  hikerGroup.add(body);
-
-  // Boots & Legs
-  const legMat = new THREE.MeshStandardMaterial({ color: shadeCol(PALETTE.muted, -0.25), roughness: 0.8 });
-  const bootMat = new THREE.MeshStandardMaterial({ color: COLORS.wood, roughness: 0.75 });
-  const makeLeg = x => {
-    const g = new THREE.Group();
-    g.position.set(x, 0.55, 0);
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.34, 4, 8), legMat);
-    leg.position.y = -0.24; leg.castShadow = true; g.add(leg);
-    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.34), bootMat);
-    boot.position.set(0, -0.46, 0.06); boot.castShadow = true; g.add(boot);
-    return g;
-  };
-  const legL = makeLeg(-0.18), legR = makeLeg(0.18);
-  body.add(legL, legR);
-
-  // Cozy Trail Jacket Torso (vivid so player pops against every biome)
-  const jacketMat = new THREE.MeshStandardMaterial({
-    color: COLORS.jacket, roughness: 0.55,
-    emissive: COLORS.jacket, emissiveIntensity: _light ? 0.04 : 0.16,
+  const glyphGeo = new THREE.PlaneGeometry(1.95, 1.95);
+  const frontMat = new THREE.MeshStandardMaterial({
+    map: glyphTex.player,
+    color: COLORS.playerGlyph,
+    emissive: COLORS.playerGlyph,
+    emissiveMap: glyphTex.player,
+    emissiveIntensity: _light ? 0.25 : 0.95,
+    transparent: true,
+    alphaTest: 0.22,
+    roughness: 0.35,
+    side: THREE.DoubleSide,
   });
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.36, 0.78, 10), jacketMat);
-  torso.position.y = 0.94; torso.castShadow = true;
-  body.add(torso);
+  const backMat = new THREE.MeshStandardMaterial({
+    map: glyphTex.player,
+    color: shadeCol(PALETTE.orange, -0.35),
+    transparent: true,
+    alphaTest: 0.22,
+    roughness: 0.7,
+    side: THREE.DoubleSide,
+  });
 
-  // Warm Scarf around neck
-  const scarf = new THREE.Mesh(
-    new THREE.TorusGeometry(0.26, 0.08, 6, 14),
-    new THREE.MeshStandardMaterial({ color: COLORS.ember, roughness: 0.7 }),
-  );
-  scarf.rotation.x = Math.PI / 2;
-  scarf.position.y = 1.32;
-  body.add(scarf);
+  const front = new THREE.Mesh(glyphGeo, frontMat);
+  front.position.set(0, 1.05, 0.06);
+  front.castShadow = true;
+  const mid = new THREE.Mesh(glyphGeo, backMat);
+  mid.position.set(0, 1.05, 0.0);
+  const back = new THREE.Mesh(glyphGeo, backMat);
+  back.position.set(0, 1.05, -0.06);
+  body.add(front, mid, back);
+  playerGroup.add(body);
 
-  // Head
-  const head = new THREE.Mesh(
-    new THREE.SphereGeometry(0.27, 12, 10),
-    new THREE.MeshStandardMaterial({ color: COLORS.skin, roughness: 0.6 }),
-  );
-  head.position.y = 1.54; head.castShadow = true;
-  body.add(head);
-
-  // Iconic Woven Japanese Sugegasa (conical bamboo hiker hat)
-  const hat = new THREE.Mesh(
-    new THREE.ConeGeometry(0.58, 0.3, 14),
-    new THREE.MeshStandardMaterial({ color: COLORS.hat, roughness: 0.72 }),
-  );
-  hat.position.y = 1.78; hat.castShadow = true;
-  body.add(hat);
-  const hatBand = new THREE.Mesh(
-    new THREE.TorusGeometry(0.32, 0.035, 6, 14),
-    new THREE.MeshStandardMaterial({ color: COLORS.torii, roughness: 0.5 }),
-  );
-  hatBand.rotation.x = Math.PI / 2; hatBand.position.y = 1.71;
-  body.add(hatBand);
-
-  // Expedition Camping Backpack + Rolled Sleeping Mat + Dangling Lantern
-  const pack = new THREE.Mesh(
-    new THREE.BoxGeometry(0.54, 0.66, 0.36),
-    new THREE.MeshStandardMaterial({ color: COLORS.pack, roughness: 0.7 }),
-  );
-  pack.position.set(0, 1.02, -0.34); pack.castShadow = true;
-  body.add(pack);
-  const matRoll = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.12, 0.12, 0.64, 10),
-    new THREE.MeshStandardMaterial({ color: PALETTE.cyan, roughness: 0.7 }),
-  );
-  matRoll.rotation.z = Math.PI / 2;
-  matRoll.position.set(0, 1.42, -0.34); matRoll.castShadow = true;
-  body.add(matRoll);
-
-  // Pack Camp Lantern (lights up softly at twilight & night!)
-  const lanternBulb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.11, 8, 8),
-    new THREE.MeshStandardMaterial({ color: COLORS.ember, emissive: COLORS.ember, emissiveIntensity: 1.4 }),
-  );
-  lanternBulb.position.set(0.28, 0.78, -0.45);
-  body.add(lanternBulb);
-
-  hikerLanternLight = new THREE.PointLight(COLORS.ember, 0, 14, 1.6);
-  hikerLanternLight.position.set(0, 1.8, 0);
-  hikerGroup.add(hikerLanternLight);
-
-  // Arms & Wooden Walking Staff (Kongozue)
-  const makeArm = x => {
-    const g = new THREE.Group();
-    g.position.set(x, 1.24, 0);
-    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.34, 4, 8), jacketMat);
-    arm.position.y = -0.22; arm.castShadow = true; g.add(arm);
-    return g;
-  };
-  const armL = makeArm(-0.38), armR = makeArm(0.38);
-  const staff = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.032, 0.038, 2.05, 6),
-    new THREE.MeshStandardMaterial({ color: COLORS.woodLight, roughness: 0.75 }),
-  );
-  staff.position.set(0.06, -0.35, 0.22);
-  staff.rotation.x = 0.14;
-  staff.castShadow = true;
-  armR.add(staff);
-  body.add(armL, armR);
-
-  // Subtle Shrine Compass Pointer Ring around feet so hiker is always unmistakable
+  // Subtle Ground Ring + Shrine Compass Pointer Arrow around '@'
   const compass = new THREE.Group();
-  compass.position.y = 0.09;
-  const footRing = new THREE.Mesh(
-    new THREE.RingGeometry(0.56, 0.68, 24),
-    new THREE.MeshBasicMaterial({ color: PALETTE.accent, side: THREE.DoubleSide, transparent: true, opacity: _light ? 0.45 : 0.5 }),
+  compass.position.y = 0.08;
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.66, 0.8, 24),
+    new THREE.MeshBasicMaterial({ color: COLORS.playerGlyph, side: THREE.DoubleSide, transparent: true, opacity: _light ? 0.55 : 0.65 }),
   );
-  footRing.rotation.x = -Math.PI / 2;
-  compass.add(footRing);
+  ring.rotation.x = -Math.PI / 2;
+  compass.add(ring);
   const arrow = new THREE.Mesh(
-    new THREE.ConeGeometry(0.18, 0.42, 3),
-    new THREE.MeshBasicMaterial({ color: COLORS.torii }),
+    new THREE.ConeGeometry(0.22, 0.46, 3),
+    new THREE.MeshBasicMaterial({ color: COLORS.toriiGlyph }),
   );
   arrow.rotation.x = Math.PI / 2;
-  arrow.position.set(0, 0.04, 0.92);
+  arrow.position.set(0, 0.04, 1.06);
   compass.add(arrow);
-  hikerGroup.add(compass);
+  playerGroup.add(compass);
 
-  // Warm Onsen Bliss Halo (hidden unless buff active)
+  // Onsen Warmth Halo
   const aura = new THREE.Mesh(
-    new THREE.RingGeometry(0.74, 0.96, 24),
-    new THREE.MeshBasicMaterial({ color: COLORS.onsenPool, side: THREE.DoubleSide, transparent: true, opacity: 0.6 }),
+    new THREE.RingGeometry(0.86, 1.08, 24),
+    new THREE.MeshBasicMaterial({ color: COLORS.onsenGlyph, side: THREE.DoubleSide, transparent: true, opacity: 0.65 }),
   );
   aura.rotation.x = -Math.PI / 2;
-  aura.position.y = 0.1;
+  aura.position.y = 0.09;
   aura.visible = false;
-  hikerGroup.add(aura);
+  playerGroup.add(aura);
 
-  hikerGroup.scale.setScalar(1.16);
-  hikerParts = { body, legL, legR, armL, armR, hat, lanternBulb, aura, compass };
-  scene.add(hikerGroup);
+  // Warm Adventurer Lantern Light radiating from '@'
+  playerLanternLight = new THREE.PointLight(COLORS.playerGlyph, _light ? 2 : 10, 15, 1.5);
+  playerLanternLight.position.set(0, 1.8, 0.6);
+  playerGroup.add(playerLanternLight);
+
+  playerParts = { body, compass, aura, frontMat };
+  scene.add(playerGroup);
 }
 
-function buildCampsite() {
+function buildCampGlyphs() {
   campGroup = new THREE.Group();
   campGroup.visible = false;
 
-  // Classic Japanese A-Frame Canvas Tent
-  const tentShape = new THREE.Shape();
-  tentShape.moveTo(-1.25, 0);
-  tentShape.lineTo(0, 1.75);
-  tentShape.lineTo(1.25, 0);
-  tentShape.closePath();
-  const tentGeo = new THREE.ExtrudeGeometry(tentShape, { depth: 2.35, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 });
-  tentGeo.translate(0, 0, -1.175);
+  // Standing Roguelike '△' Tent Glyph (with 3D depth backing!)
   const tentMat = new THREE.MeshStandardMaterial({
-    color: COLORS.tent, map: textures.canvas, roughness: 0.8,
-    emissive: COLORS.ember, emissiveIntensity: _light ? 0.04 : 0.18,
+    map: glyphTex.tent, color: COLORS.tentGlyph,
+    emissive: COLORS.emberGlyph, emissiveMap: glyphTex.tent,
+    emissiveIntensity: _light ? 0.12 : 0.42,
+    transparent: true, alphaTest: 0.2, roughness: 0.6, side: THREE.DoubleSide,
   });
+  const tentGeo = new THREE.PlaneGeometry(2.3, 2.3);
   const tent = new THREE.Mesh(tentGeo, tentMat);
-  tent.position.set(-1.35, 0, -0.4);
-  tent.rotation.y = 0.35;
-  tent.castShadow = true; tent.receiveShadow = true;
+  tent.position.set(-1.35, 1.15, -0.35);
+  tent.castShadow = true;
   campGroup.add(tent);
 
-  // Tent red ridge & entrance flap glow
-  const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.55, 6), new THREE.MeshStandardMaterial({ color: COLORS.tentTrim, roughness: 0.6 }));
-  ridge.rotation.x = Math.PI / 2;
-  ridge.position.set(0, 1.76, 0);
-  tent.add(ridge);
+  // Glowing Campfire '*' Glyph + Secondary Inner Flicker
+  const flameMat = new THREE.MeshStandardMaterial({
+    map: glyphTex.flame, color: COLORS.flameGlyph,
+    emissive: COLORS.flameGlyph, emissiveMap: glyphTex.flame,
+    emissiveIntensity: _light ? 0.55 : 1.4,
+    transparent: true, alphaTest: 0.15, side: THREE.DoubleSide,
+  });
+  const flame = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.55), flameMat);
+  flame.position.set(1.05, 0.72, 0.45);
+  campGroup.add(flame);
 
-  const doorGlow = new THREE.Mesh(
-    new THREE.ConeGeometry(0.55, 1.15, 3),
-    new THREE.MeshStandardMaterial({ color: COLORS.ember, emissive: COLORS.ember, emissiveIntensity: _light ? 0.3 : 1.1 }),
+  // Subtle glowing stone-ring circle under campfire
+  const fireBase = new THREE.Mesh(
+    new THREE.RingGeometry(0.45, 0.72, 16),
+    new THREE.MeshBasicMaterial({ color: COLORS.flameGlyph, side: THREE.DoubleSide, transparent: true, opacity: 0.45 }),
   );
-  doorGlow.position.set(0, 0.56, 1.18);
-  doorGlow.scale.set(1, 1, 0.1);
-  tent.add(doorGlow);
+  fireBase.rotation.x = -Math.PI / 2;
+  fireBase.position.set(1.05, 0.08, 0.45);
+  campGroup.add(fireBase);
 
-  // Stone Ring Campfire
-  const fireGroup = new THREE.Group();
-  fireGroup.position.set(1.2, 0, 0.75);
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2;
-    const stone = new THREE.Mesh(sharedGeo.rock, sharedMat.rock);
-    stone.scale.set(0.24, 0.15, 0.22);
-    stone.position.set(Math.cos(a) * 0.65, 0.08, Math.sin(a) * 0.65);
-    stone.rotation.set(a, a * 1.3, 0);
-    fireGroup.add(stone);
-  }
-  // Crossed Firewood Logs
+  // Rising '~' Kettle/Campfire Smoke Glyphs
+  const smoke = [];
   for (let i = 0; i < 3; i++) {
-    const log = new THREE.Mesh(sharedGeo.pickupLog, sharedMat.bark);
-    log.position.y = 0.12;
-    log.rotation.z = Math.PI / 2 - 0.18;
-    log.rotation.y = (i / 3) * Math.PI;
-    fireGroup.add(log);
+    const sm = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.85), sharedMat.steam.clone());
+    sm.position.set(1.05, 1.3 + i * 0.55, 0.45);
+    campGroup.add(sm);
+    smoke.push({ mesh: sm, phase: i * 0.33 });
   }
-  // Animated Layered Flames
-  const flameOuter = new THREE.Mesh(
-    new THREE.ConeGeometry(0.38, 0.95, 7),
-    new THREE.MeshStandardMaterial({ color: COLORS.flame, emissive: COLORS.flame, emissiveIntensity: 1.15, transparent: true, opacity: 0.92 }),
-  );
-  flameOuter.position.y = 0.45;
-  const flameInner = new THREE.Mesh(
-    new THREE.ConeGeometry(0.22, 0.62, 6),
-    new THREE.MeshStandardMaterial({ color: COLORS.ember, emissive: COLORS.ember, emissiveIntensity: 1.45 }),
-  );
-  flameInner.position.y = 0.36;
-  fireGroup.add(flameOuter, flameInner);
 
-  // Camp Tripod & Hanging Cast-Iron Kettle (Tetsubin!)
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2 + 0.3;
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 1.85, 5), sharedMat.bark);
-    pole.position.set(Math.cos(a) * 0.42, 0.85, Math.sin(a) * 0.42);
-    pole.rotation.z = Math.cos(a) * 0.36;
-    pole.rotation.x = -Math.sin(a) * 0.36;
-    fireGroup.add(pole);
-  }
-  const kettle = new THREE.Mesh(
-    new THREE.SphereGeometry(0.22, 10, 8),
-    new THREE.MeshStandardMaterial({ color: shadeCol(PALETTE.muted, -0.55), roughness: 0.35, metalness: 0.6 }),
-  );
-  kettle.position.y = 1.05;
-  kettle.scale.set(1, 0.78, 1);
-  fireGroup.add(kettle);
-
-  campLight = new THREE.PointLight(COLORS.flame, 0, 26, 1.5);
-  campLight.position.set(1.2, 1.4, 0.75);
+  campLight = new THREE.PointLight(COLORS.flameGlyph, 0, 22, 1.4);
+  campLight.position.set(1.05, 1.6, 0.45);
   campGroup.add(campLight);
-  campGroup.add(fireGroup);
 
-  // Folding Wooden Camp Chair facing directly toward the warm campfire
-  const chair = new THREE.Group();
-  chair.position.set(0.25, 0, 1.75);
-  chair.rotation.y = Math.atan2(1.2 - 0.25, 0.75 - 1.75);
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.09, 0.58), sharedMat.woodBridge);
-  seat.position.y = 0.42; seat.castShadow = true; chair.add(seat);
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.65, 0.09), sharedMat.woodBridge);
-  back.position.set(0, 0.75, -0.26); back.rotation.x = -0.18; back.castShadow = true; chair.add(back);
-  for (const [lx, lz] of [[-0.28, -0.22], [0.28, -0.22], [-0.28, 0.22], [0.28, 0.22]]) {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.44, 5), sharedMat.bark);
-    leg.position.set(lx, 0.22, lz); chair.add(leg);
-  }
-  campGroup.add(chair);
-
-  // Subtle kettle tea steam puffs over the hanging cast-iron kettle
-  const kettleSteam = [];
-  for (let i = 0; i < 3; i++) {
-    const ks = new THREE.Mesh(sharedGeo.steamPuff, sharedMat.steam.clone());
-    ks.position.set(1.2, 1.35 + i * 0.35, 0.75);
-    campGroup.add(ks);
-    kettleSteam.push({ mesh: ks, phase: i * 0.33 });
-  }
-
-  campParts = { flameOuter, flameInner, kettle, fireGroup, chair, kettleSteam };
+  campParts = { tent, flame, smoke };
   scene.add(campGroup);
 }
 
-// --- Clear Previous Island Meshes (without disposing shared geometry/materials) ---
 function clearWorld() {
   while (worldGroup.children.length) {
     const child = worldGroup.children[0];
     worldGroup.remove(child);
     if (child.userData?.ownGeo && child.geometry) child.geometry.dispose();
   }
-  shrines = [];
-  onsens = [];
-  villages = [];
-  pickups = [];
-  bridges = [];
-  dynamicProps = [];
-  steamPuffs = [];
-  petalSystem = null;
-  fireflySystem = null;
-  snowSystem = null;
-  cloudsGroup = null;
+  shrines = []; onsens = []; villages = []; pickups = []; bridges = [];
+  waterInst = null; riverInst = null;
+  waterTileIndices = []; riverTileIndices = [];
+  swayGlyphMeshes = []; steamSprites = []; cloudSprites = [];
+  petalSystem = null; fireflySystem = null; snowSystem = null;
+  pickPlaneMesh = null;
 }
 
-// --- Generate Procedural Japanese Island ---
+// --- Generate Procedural Japanese Roguelike Island (Direct Evolution of src/map.rs!) ---
 function generateIsland(seedVal) {
   clearWorld();
   const rng = makeRng(seedVal);
@@ -1229,819 +1074,507 @@ function generateIsland(seedVal) {
   const noise2 = createNoise2D(rng);
   const noise3 = createNoise2D(rng);
 
-  const count = (GRID + 1) * (GRID + 1);
-  heights = new Float32Array(count);
-  biomes = new Uint8Array(count);
-  riverMask = new Uint8Array(count);
-  pathMask = new Uint8Array(count);
-  bridgeMask = new Uint8Array(count);
+  const total = GRID * GRID;
+  elevGrid = new Uint8Array(total);
+  heightGrid = new Float32Array(total);
+  biomeGrid = new Uint8Array(total);
+  const moisture = new Float32Array(total);
+  const sakuraZone = new Float32Array(total);
+  const autumnZone = new Float32Array(total);
+  const riverMask = new Uint8Array(total);
 
-  // Heroic Mt. Summit peak offset slightly NE for dramatic composition
-  const peakGX = Math.floor(GRID * (0.64 + (rng() - 0.5) * 0.1));
-  const peakGZ = Math.floor(GRID * (0.28 + (rng() - 0.5) * 0.1));
-
-  // Secondary highland ridge SW
+  // Iconic Snow Cap Peak NE + Secondary Autumn Ridge SW
+  const peakGX = Math.floor(GRID * (0.64 + (rng() - 0.5) * 0.08));
+  const peakGZ = Math.floor(GRID * (0.28 + (rng() - 0.5) * 0.08));
   const ridgeGX = Math.floor(GRID * (0.26 + (rng() - 0.5) * 0.08));
-  const ridgeGZ = Math.floor(GRID * (0.68 + (rng() - 0.5) * 0.08));
+  const ridgeGZ = Math.floor(GRID * (0.66 + (rng() - 0.5) * 0.08));
 
-  const moisture = new Float32Array(count);
-  const sakuraZone = new Float32Array(count);
-  const autumnZone = new Float32Array(count);
-
-  for (let gz = 0; gz <= GRID; gz++) {
-    for (let gx = 0; gx <= GRID; gx++) {
-      const idx = gridIdx(gx, gz);
+  for (let gz = 0; gz < GRID; gz++) {
+    for (let gx = 0; gx < GRID; gx++) {
+      const idx = tileIdx(gx, gz);
       const nx = (gx / GRID) * 2 - 1;
       const nz = (gz / GRID) * 2 - 1;
-      const distEdge = Math.hypot(nx * 1.04, nz * 1.04);
+      const distEdge = Math.hypot(nx * 1.05, nz * 1.05);
 
-      // Multi-octave fBm terrain
       const fbm =
-        noise1(gx * 0.032, gz * 0.032) * 1.0 +
-        noise1(gx * 0.068 + 19, gz * 0.068 - 11) * 0.5 +
-        noise1(gx * 0.14 - 7, gz * 0.14 + 23) * 0.22;
+        noise1(gx * 0.052, gz * 0.052) * 1.0 +
+        noise1(gx * 0.11 + 17, gz * 0.11 - 13) * 0.48 +
+        noise1(gx * 0.22 - 9, gz * 0.22 + 21) * 0.2;
 
-      // Island silhouette mask
-      const coastWarp = noise2(gx * 0.055, gz * 0.055) * 0.22;
-      const islandMask = THREE.MathUtils.clamp(1.0 - Math.pow(Math.max(0, distEdge + coastWarp - 0.15) / 0.82, 2.2), 0, 1);
+      const coastWarp = noise2(gx * 0.08, gz * 0.08) * 0.2;
+      const islandMask = THREE.MathUtils.clamp(1.0 - Math.pow(Math.max(0, distEdge + coastWarp - 0.16) / 0.8, 2.2), 0, 1);
 
-      // Base rolling hills
-      let h = (fbm * 0.5 + 0.52) * 8.2 * islandMask;
-
-      // Heroic Mt. Fuji-inspired alpine summit cone
+      let elevF = (fbm * 0.5 + 0.52) * 4.8 * islandMask;
       const dPeak = Math.hypot(gx - peakGX, gz - peakGZ) / (GRID * 0.34);
-      if (dPeak < 1.25) {
-        const cone = Math.pow(Math.max(0, 1 - dPeak / 1.25), 1.85) * 17.8;
-        const ridgeDetail = Math.abs(noise2(gx * 0.11, gz * 0.11)) * 1.6 * Math.max(0, 1 - dPeak);
-        h += cone + ridgeDetail;
-      }
-
-      // Secondary autumn highland ridge
+      if (dPeak < 1.2) elevF += Math.pow(Math.max(0, 1 - dPeak / 1.2), 1.75) * 8.6;
       const dRidge = Math.hypot(gx - ridgeGX, gz - ridgeGZ) / (GRID * 0.28);
-      if (dRidge < 1.1) {
-        h += Math.pow(Math.max(0, 1 - dRidge / 1.1), 1.7) * 7.8;
-      }
+      if (dRidge < 1.1) elevF += Math.pow(Math.max(0, 1 - dRidge / 1.1), 1.65) * 4.2;
 
-      // Gentle lowland shelf near center-south for starting valley & rice paddies
-      const dStart = Math.hypot(nx + 0.08, nz - 0.24);
-      if (dStart < 0.34) {
-        const blend = 1 - dStart / 0.34;
-        h = THREE.MathUtils.lerp(h, 2.1 + Math.max(0, fbm) * 1.2, blend * 0.65);
-      }
+      // Gentle lowland shelf near center-south for trailhead & paddies
+      const dStart = Math.hypot(nx + 0.06, nz - 0.22);
+      if (dStart < 0.34) elevF = THREE.MathUtils.lerp(elevF, 2.1, (1 - dStart / 0.34) * 0.65);
 
-      // Carve deep sea around rim
-      if (islandMask < 0.12) {
-        h = -2.2 + islandMask * 18;
-      } else {
-        h -= 0.45;
-      }
+      const elev = islandMask < 0.13 ? 0 : Math.min(10, Math.max(0, Math.round(elevF)));
+      elevGrid[idx] = elev;
+      heightGrid[idx] = elev === 0 ? 0.0 : 0.35 + elev * ELEV_STEP;
 
-      heights[idx] = h;
-      moisture[idx] = THREE.MathUtils.clamp(noise2(gx * 0.045 + 31, gz * 0.045 - 17) * 0.7 + 0.52, 0, 1);
-      sakuraZone[idx] = noise3(gx * 0.038 - 12, gz * 0.038 + 41) + (nz > -0.1 ? 0.22 : -0.18);
-      autumnZone[idx] = noise3(gx * 0.04 + 55, gz * 0.04 - 28) + (nx < 0.1 ? 0.18 : -0.12);
+      moisture[idx] = THREE.MathUtils.clamp(noise2(gx * 0.07 + 29, gz * 0.07 - 15) * 0.65 + 0.52, 0, 1);
+      sakuraZone[idx] = noise3(gx * 0.065 - 11, gz * 0.065 + 37) + (nz > -0.1 ? 0.24 : -0.15);
+      autumnZone[idx] = noise3(gx * 0.065 + 47, gz * 0.065 - 23) + (nx < 0.12 ? 0.2 : -0.1);
     }
   }
 
-  // --- Water Flow Simulation: Carve 2 Scenic Mountain Rivers to the Ocean ---
-  const riverPaths = [];
-  const riverStarts = [
-    [peakGX - 8, peakGZ + 10],
-    [peakGX + 7, peakGZ + 9],
-  ];
+  // --- River Flow Simulation (downhill to ocean, faithful to src/map.rs) ---
+  const riverStarts = [[peakGX - 5, peakGZ + 6], [peakGX + 5, peakGZ + 5]];
   for (const [sx0, sz0] of riverStarts) {
-    let cx = THREE.MathUtils.clamp(sx0, 4, GRID - 4);
-    let cz = THREE.MathUtils.clamp(sz0, 4, GRID - 4);
-    const rPath = [];
+    let cx = THREE.MathUtils.clamp(sx0, 3, GRID - 4);
+    let cz = THREE.MathUtils.clamp(sz0, 3, GRID - 4);
     const seen = new Set();
-    for (let step = 0; step < 160; step++) {
-      const k = gridIdx(cx, cz);
+    for (let step = 0; step < 120; step++) {
+      const k = tileIdx(cx, cz);
       if (seen.has(k)) break;
       seen.add(k);
-      rPath.push([cx, cz]);
+      if (elevGrid[k] === 0) break;
       riverMask[k] = 1;
       moisture[k] = 1.0;
-      if (heights[k] <= 0.15) break;
-
-      let bestX = cx, bestZ = cz, bestH = heights[k];
+      // Boost riverside moisture
+      for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+        const nx = cx + dx, nz = cz + dz;
+        if (nx >= 0 && nx < GRID && nz >= 0 && nz < GRID) moisture[tileIdx(nx, nz)] = Math.max(moisture[tileIdx(nx, nz)], 0.85);
+      }
+      let bestX = cx, bestZ = cz, bestScore = 1e9;
       for (let dz = -1; dz <= 1; dz++) {
         for (let dx = -1; dx <= 1; dx++) {
           if (!dx && !dz) continue;
           const nx = cx + dx, nz = cz + dz;
-          if (nx < 2 || nx > GRID - 2 || nz < 2 || nz > GRID - 2) continue;
-          const nk = gridIdx(nx, nz);
+          if (nx < 1 || nx >= GRID - 1 || nz < 1 || nz >= GRID - 1) continue;
+          const nk = tileIdx(nx, nz);
           if (seen.has(nk)) continue;
-          // Slight outward bias so rivers reach the sea gracefully
-          const edgeBias = -Math.hypot((nx / GRID) * 2 - 1, (nz / GRID) * 2 - 1) * 0.45;
-          const scoreH = heights[nk] + edgeBias;
-          if (scoreH < bestH + 0.25) {
-            bestH = scoreH;
-            bestX = nx;
-            bestZ = nz;
-          }
+          const edgeBias = -Math.hypot((nx / GRID) * 2 - 1, (nz / GRID) * 2 - 1) * 1.1;
+          const sc = elevGrid[nk] + edgeBias;
+          if (sc < bestScore) { bestScore = sc; bestX = nx; bestZ = nz; }
         }
       }
       if (bestX === cx && bestZ === cz) break;
       cx = bestX; cz = bestZ;
     }
-    if (rPath.length > 10) riverPaths.push(rPath);
   }
 
-  // Gently carve river beds & boost riverside moisture
-  for (const rPath of riverPaths) {
-    for (const [rx, rz] of rPath) {
-      const k = gridIdx(rx, rz);
-      heights[k] = Math.max(0.05, heights[k] - 0.55);
-      for (let dz = -3; dz <= 3; dz++) {
-        for (let dx = -3; dx <= 3; dx++) {
-          const nx = rx + dx, nz = rz + dz;
-          if (nx >= 0 && nx <= GRID && nz >= 0 && nz <= GRID) {
-            const d = Math.hypot(dx, dz);
-            const nk = gridIdx(nx, nz);
-            if (d <= 1.2 && d > 0) heights[nk] = Math.max(0.1, heights[nk] - 0.22);
-            if (d <= 3.5) moisture[nk] = Math.max(moisture[nk], 0.88 - d * 0.1);
-          }
-        }
-      }
-    }
-  }
-
-  // --- Assign Biomes Across the Island ---
-  for (let gz = 0; gz <= GRID; gz++) {
-    for (let gx = 0; gx <= GRID; gx++) {
-      const idx = gridIdx(gx, gz);
-      const h = heights[idx];
-      const m = moisture[idx];
-      if (h <= 0.16) {
-        biomes[idx] = BIOME.OCEAN;
-      } else if (riverMask[idx]) {
-        biomes[idx] = BIOME.RIVER;
-      } else if (h > 14.8) {
-        biomes[idx] = BIOME.SNOW;
-      } else if (h > 11.4) {
-        biomes[idx] = BIOME.ROCK;
-      } else if (h > 8.6) {
-        biomes[idx] = autumnZone[idx] > 0.14 ? BIOME.AUTUMN : BIOME.MOUNTAIN;
-      } else if (h > 4.9) {
-        if (autumnZone[idx] > 0.16) biomes[idx] = BIOME.AUTUMN;
-        else if (sakuraZone[idx] > 0.26 && h < 7.2) biomes[idx] = BIOME.SAKURA;
-        else biomes[idx] = m > 0.58 ? BIOME.BAMBOO : BIOME.CEDAR;
-      } else if (h > 2.4) {
-        if (sakuraZone[idx] > 0.12) biomes[idx] = BIOME.SAKURA;
-        else if (m > 0.54) biomes[idx] = BIOME.BAMBOO;
-        else biomes[idx] = BIOME.CEDAR;
-      } else if (h > 0.85) {
-        biomes[idx] = m > 0.6 ? BIOME.PADDY : BIOME.FIELD;
+  // --- Assign All Japanese Roguelike Biomes ---
+  for (let gz = 0; gz < GRID; gz++) {
+    for (let gx = 0; gx < GRID; gx++) {
+      const idx = tileIdx(gx, gz);
+      const e = elevGrid[idx], m = moisture[idx];
+      if (e === 0) biomeGrid[idx] = BIOME.OCEAN;
+      else if (riverMask[idx]) biomeGrid[idx] = BIOME.RIVER;
+      else if (e >= 9) biomeGrid[idx] = BIOME.SNOW;
+      else if (e >= 7) biomeGrid[idx] = BIOME.ROCK;
+      else if (e >= 5) biomeGrid[idx] = autumnZone[idx] > 0.12 ? BIOME.AUTUMN : BIOME.MOUNTAIN;
+      else if (e >= 3) {
+        if (autumnZone[idx] > 0.2) biomeGrid[idx] = BIOME.AUTUMN;
+        else if (sakuraZone[idx] > 0.14) biomeGrid[idx] = BIOME.SAKURA;
+        else biomeGrid[idx] = m > 0.54 ? BIOME.BAMBOO : BIOME.CEDAR;
+      } else if (e === 2) {
+        if (sakuraZone[idx] > 0.25) biomeGrid[idx] = BIOME.SAKURA;
+        else biomeGrid[idx] = m > 0.56 ? BIOME.PADDY : BIOME.FIELD;
       } else {
-        biomes[idx] = m > 0.68 ? BIOME.MARSH : BIOME.FIELD;
+        biomeGrid[idx] = m > 0.62 ? BIOME.MARSH : BIOME.FIELD;
       }
     }
   }
 
-  // --- Place Key Locations Deterministically ---
-  const findSpot = (targetGX, targetGZ, minH, maxH, preferredBiomes, minDistFrom = [], radius = 26) => {
-    let best = null, bestScore = -1e9;
-    for (let dz = -radius; dz <= radius; dz += 2) {
-      for (let dx = -radius; dx <= radius; dx += 2) {
-        const gx = targetGX + dx, gz = targetGZ + dz;
-        if (gx < 8 || gx > GRID - 8 || gz < 8 || gz > GRID - 8) continue;
-        const idx = gridIdx(gx, gz);
-        const h = heights[idx];
-        if (h < minH || h > maxH || riverMask[idx] || biomes[idx] === BIOME.OCEAN) continue;
+  // --- Place Landmarks Deterministically ---
+  const findSpot = (tgx, tgz, minE, maxE, prefs, occupied, radius = 16) => {
+    let best = null, bestSc = -1e9;
+    for (let dz = -radius; dz <= radius; dz++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        const gx = tgx + dx, gz = tgz + dz;
+        if (gx < 5 || gx >= GRID - 5 || gz < 5 || gz >= GRID - 5) continue;
+        const idx = tileIdx(gx, gz);
+        const e = elevGrid[idx];
+        if (e < minE || e > maxE || riverMask[idx] || biomeGrid[idx] === BIOME.OCEAN) continue;
         const wx = gridToWorld(gx), wz = gridToWorld(gz);
-        if (minDistFrom.some(p => Math.hypot(p.x - wx, p.z - wz) < p.minD)) continue;
-        // Prefer flatter spots for buildings/shrines
-        const slope = Math.abs(heights[gridIdx(gx + 1, gz)] - heights[gridIdx(gx - 1, gz)]) +
-                      Math.abs(heights[gridIdx(gx, gz + 1)] - heights[gridIdx(gx, gz - 1)]);
-        const pref = preferredBiomes.includes(biomes[idx]) ? 12 : 0;
-        const distPen = Math.hypot(dx, dz) * 0.28;
-        const sc = pref - slope * 2.5 - distPen;
-        if (sc > bestScore) { bestScore = sc; best = { gx, gz, x: wx, z: wz, y: h }; }
+        if (occupied.some(o => Math.hypot(o.x - wx, o.z - wz) < o.minD)) continue;
+        const pref = prefs.includes(biomeGrid[idx]) ? 10 : 0;
+        const sc = pref - Math.hypot(dx, dz) * 0.45;
+        if (sc > bestSc) { bestSc = sc; best = { gx, gz, x: wx, z: wz, y: heightGrid[idx] }; }
       }
     }
-    return best ?? { gx: targetGX, gz: targetGZ, x: gridToWorld(targetGX), z: gridToWorld(targetGZ), y: Math.max(1.5, heights[gridIdx(targetGX, targetGZ)]) };
+    return best ?? { gx: tgx, gz: tgz, x: gridToWorld(tgx), z: gridToWorld(tgz), y: Math.max(1.2, heightGrid[tileIdx(tgx, tgz)]) };
   };
 
-  // Starting Trailhead Meadow (south-central)
-  const startSpot = findSpot(Math.floor(GRID * 0.46), Math.floor(GRID * 0.65), 1.4, 4.2, [BIOME.FIELD, BIOME.SAKURA]);
-  const occupied = [{ x: startSpot.x, z: startSpot.z, minD: 16 }];
+  const startSpot = findSpot(Math.floor(GRID * 0.46), Math.floor(GRID * 0.64), 2, 4, [BIOME.FIELD, BIOME.SAKURA], []);
+  const occupied = [{ x: startSpot.x, z: startSpot.z, minD: 12 }];
 
-  // 5 Sacred Shrines spanning Japan's iconic landscapes!
-  const shrineSpecs = [
-    { name: 'Sakura Hill Shrine', ja: '桜の社', gx: Math.floor(GRID * 0.56), gz: Math.floor(GRID * 0.58), minH: 2.2, maxH: 6.5, prefs: [BIOME.SAKURA, BIOME.FIELD] },
-    { name: 'Bamboo Valley Shrine', ja: '竹林の社', gx: Math.floor(GRID * 0.34), gz: Math.floor(GRID * 0.42), minH: 2.4, maxH: 7.4, prefs: [BIOME.BAMBOO, BIOME.CEDAR] },
-    { name: 'River Terrace Shrine', ja: '川辺の社', gx: Math.floor(GRID * 0.72), gz: Math.floor(GRID * 0.66), minH: 1.4, maxH: 5.5, prefs: [BIOME.PADDY, BIOME.FIELD, BIOME.SAKURA] },
-    { name: 'Autumn Pass Shrine', ja: '紅葉峠の社', gx: Math.floor(GRID * 0.26), gz: Math.floor(GRID * 0.68), minH: 5.0, maxH: 11.5, prefs: [BIOME.AUTUMN, BIOME.MOUNTAIN, BIOME.CEDAR] },
-    { name: 'Snow Summit Shrine', ja: '雪嶺の社', gx: peakGX, gz: peakGZ, minH: 13.0, maxH: 26.0, prefs: [BIOME.SNOW, BIOME.ROCK], isSummit: true },
-  ];
-
-  // Find exact highest point near peak for Summit Shrine
-  let topGX = peakGX, topGZ = peakGZ, topH = -10;
-  for (let dz = -10; dz <= 10; dz++) {
-    for (let dx = -10; dx <= 10; dx++) {
-      const gx = THREE.MathUtils.clamp(peakGX + dx, 6, GRID - 6);
-      const gz = THREE.MathUtils.clamp(peakGZ + dz, 6, GRID - 6);
-      const h = heights[gridIdx(gx, gz)];
-      if (h > topH) { topH = h; topGX = gx; topGZ = gz; }
-    }
+  // Highest peak tile for Summit Shrine
+  let topGX = peakGX, topGZ = peakGZ, topE = 0;
+  for (let dz = -7; dz <= 7; dz++) for (let dx = -7; dx <= 7; dx++) {
+    const gx = THREE.MathUtils.clamp(peakGX + dx, 4, GRID - 5);
+    const gz = THREE.MathUtils.clamp(peakGZ + dz, 4, GRID - 5);
+    const e = elevGrid[tileIdx(gx, gz)];
+    if (e > topE) { topE = e; topGX = gx; topGZ = gz; }
   }
 
-  shrineSpecs.forEach((spec, idx) => {
-    const spot = spec.isSummit
-      ? { gx: topGX, gz: topGZ, x: gridToWorld(topGX), z: gridToWorld(topGZ), y: topH }
-      : findSpot(spec.gx, spec.gz, spec.minH, spec.maxH, spec.prefs, occupied, 22);
-    // Flatten a small sacred stone terrace around each shrine
-    flattenArea(spot.gx, spot.gz, 2.2, spot.y);
-    shrines.push({ id: idx, name: spec.name, ja: spec.ja, x: spot.x, z: spot.z, y: sampleHeight(spot.x, spot.z), gx: spot.gx, gz: spot.gz, stamped: false, isSummit: !!spec.isSummit });
-    occupied.push({ x: spot.x, z: spot.z, minD: 20 });
+  const shrineSpecs = [
+    { name: 'Sakura Hill Shrine', ja: '桜の社', gx: Math.floor(GRID * 0.56), gz: Math.floor(GRID * 0.56), minE: 2, maxE: 5, prefs: [BIOME.SAKURA, BIOME.FIELD] },
+    { name: 'Bamboo Valley Shrine', ja: '竹林の社', gx: Math.floor(GRID * 0.34), gz: Math.floor(GRID * 0.42), minE: 3, maxE: 6, prefs: [BIOME.BAMBOO, BIOME.CEDAR] },
+    { name: 'River Terrace Shrine', ja: '川辺の社', gx: Math.floor(GRID * 0.72), gz: Math.floor(GRID * 0.66), minE: 2, maxE: 4, prefs: [BIOME.PADDY, BIOME.FIELD, BIOME.SAKURA] },
+    { name: 'Autumn Pass Shrine', ja: '紅葉峠の社', gx: Math.floor(GRID * 0.26), gz: Math.floor(GRID * 0.66), minE: 4, maxE: 7, prefs: [BIOME.AUTUMN, BIOME.MOUNTAIN, BIOME.CEDAR] },
+    { name: 'Snow Summit Shrine', ja: '雪嶺の社', gx: topGX, gz: topGZ, minE: 8, maxE: 10, prefs: [BIOME.SNOW, BIOME.ROCK], isSummit: true },
+  ];
+  shrineSpecs.forEach((sp, id) => {
+    const spot = sp.isSummit
+      ? { gx: topGX, gz: topGZ, x: gridToWorld(topGX), z: gridToWorld(topGZ), y: heightGrid[tileIdx(topGX, topGZ)] }
+      : findSpot(sp.gx, sp.gz, sp.minE, sp.maxE, sp.prefs, occupied);
+    biomeGrid[tileIdx(spot.gx, spot.gz)] = BIOME.TORII;
+    shrines.push({ id, name: sp.name, ja: sp.ja, x: spot.x, z: spot.z, y: spot.y, gx: spot.gx, gz: spot.gz, stamped: false, isSummit: !!sp.isSummit });
+    occupied.push({ x: spot.x, z: spot.z, minD: 15 });
   });
 
-  // 3 Steaming Onsen Hot Springs
+  // 3 Steaming Hot Springs (◎)
   const onsenSpecs = [
-    { name: 'Cedar Mist Onsen', ja: '杉霧温泉', gx: Math.floor(GRID * 0.42), gz: Math.floor(GRID * 0.48), minH: 2.5, maxH: 7.5 },
-    { name: 'Maple Ridge Onsen', ja: '紅葉温泉', gx: Math.floor(GRID * 0.34), gz: Math.floor(GRID * 0.72), minH: 3.5, maxH: 9.5 },
-    { name: 'Alpine Cloud Onsen', ja: '雲海温泉', gx: Math.floor(GRID * 0.62), gz: Math.floor(GRID * 0.42), minH: 6.0, maxH: 12.5 },
+    { name: 'Cedar Mist Onsen', ja: '杉霧温泉', gx: Math.floor(GRID * 0.42), gz: Math.floor(GRID * 0.48), minE: 3, maxE: 5 },
+    { name: 'Maple Ridge Onsen', ja: '紅葉温泉', gx: Math.floor(GRID * 0.34), gz: Math.floor(GRID * 0.70), minE: 3, maxE: 6 },
+    { name: 'Alpine Cloud Onsen', ja: '雲海温泉', gx: Math.floor(GRID * 0.60), gz: Math.floor(GRID * 0.42), minE: 5, maxE: 8 },
   ];
   for (const sp of onsenSpecs) {
-    const spot = findSpot(sp.gx, sp.gz, sp.minH, sp.maxH, [BIOME.CEDAR, BIOME.BAMBOO, BIOME.AUTUMN, BIOME.MOUNTAIN], occupied, 20);
-    flattenArea(spot.gx, spot.gz, 2.5, spot.y);
-    onsens.push({ name: sp.name, ja: sp.ja, x: spot.x, z: spot.z, y: sampleHeight(spot.x, spot.z), gx: spot.gx, gz: spot.gz, soaked: false });
-    occupied.push({ x: spot.x, z: spot.z, minD: 15 });
+    const spot = findSpot(sp.gx, sp.gz, sp.minE, sp.maxE, [BIOME.CEDAR, BIOME.BAMBOO, BIOME.AUTUMN, BIOME.MOUNTAIN], occupied);
+    biomeGrid[tileIdx(spot.gx, spot.gz)] = BIOME.ONSEN;
+    onsens.push({ name: sp.name, ja: sp.ja, x: spot.x, z: spot.z, y: spot.y, gx: spot.gx, gz: spot.gz, soaked: false });
+    occupied.push({ x: spot.x, z: spot.z, minD: 11 });
   }
 
-  // 2 Cozy Mountain Villages
+  // 2 Cozy Villages (⌂)
   const villageSpecs = [
-    { name: 'Hinoki Tea Village', ja: '檜の里', gx: Math.floor(GRID * 0.50), gz: Math.floor(GRID * 0.72), minH: 1.2, maxH: 4.5 },
-    { name: 'Riverside Mill Village', ja: '水車の村', gx: Math.floor(GRID * 0.64), gz: Math.floor(GRID * 0.56), minH: 1.5, maxH: 5.5 },
+    { name: 'Hinoki Village', ja: '檜の里', gx: Math.floor(GRID * 0.50), gz: Math.floor(GRID * 0.72), minE: 1, maxE: 4 },
+    { name: 'River Mill Village', ja: '水車の村', gx: Math.floor(GRID * 0.64), gz: Math.floor(GRID * 0.56), minE: 2, maxE: 4 },
   ];
   for (const sp of villageSpecs) {
-    const spot = findSpot(sp.gx, sp.gz, sp.minH, sp.maxH, [BIOME.FIELD, BIOME.PADDY, BIOME.SAKURA], occupied, 20);
-    flattenArea(spot.gx, spot.gz, 3.0, spot.y);
-    villages.push({ name: sp.name, ja: sp.ja, x: spot.x, z: spot.z, y: sampleHeight(spot.x, spot.z), gx: spot.gx, gz: spot.gz, visited: false });
-    occupied.push({ x: spot.x, z: spot.z, minD: 16 });
+    const spot = findSpot(sp.gx, sp.gz, sp.minE, sp.maxE, [BIOME.FIELD, BIOME.PADDY, BIOME.SAKURA], occupied);
+    // Small cluster of 3 village ⌂ tiles!
+    for (const [dx, dz] of [[0, 0], [1, 0], [0, -1]]) {
+      const ngx = spot.gx + dx, ngz = spot.gz + dz;
+      const k = tileIdx(ngx, ngz);
+      if (elevGrid[k] > 0 && !riverMask[k]) biomeGrid[k] = BIOME.VILLAGE;
+    }
+    villages.push({ name: sp.name, ja: sp.ja, x: spot.x, z: spot.z, y: spot.y, gx: spot.gx, gz: spot.gz, visited: false });
+    occupied.push({ x: spot.x, z: spot.z, minD: 12 });
   }
 
-  // --- Carve Winding Scenic Stone Trails & Bridges Connecting Key Landmarks ---
-  const pathPairs = [
-    [startSpot, villages[0]],
-    [startSpot, shrines[0]],
-    [shrines[0], villages[1]],
-    [villages[1], shrines[2]],
-    [startSpot, onsens[0]],
-    [onsens[0], shrines[1]],
-    [villages[0], onsens[1]],
-    [onsens[1], shrines[3]],
-    [villages[1], onsens[2]],
-    [onsens[2], shrines[4]],
+  // Carve winding stone trails (·) & bridges (=) connecting landmarks
+  const pairs = [
+    [startSpot, villages[0]], [startSpot, shrines[0]], [shrines[0], villages[1]],
+    [villages[1], shrines[2]], [startSpot, onsens[0]], [onsens[0], shrines[1]],
+    [villages[0], onsens[1]], [onsens[1], shrines[3]], [villages[1], onsens[2]], [onsens[2], shrines[4]],
   ];
-  const bridgeCoords = [];
-  for (const [a, b] of pathPairs) {
-    carveTrail(a.gx, a.gz, b.gx, b.gz, bridgeCoords, rng);
-  }
+  for (const [a, b] of pairs) carveTrail(a.gx, a.gz, b.gx, b.gz, riverMask, rng);
+  biomeGrid[tileIdx(startSpot.gx, startSpot.gz)] = BIOME.PATH;
 
-  // --- Build Sculpted Vertex-Colored Terrain Mesh ---
-  buildTerrainMesh();
-  // --- Build Animated Ocean & Mountain Rivers ---
-  buildWaterAndRivers(riverPaths);
-  // --- Build Instanced Flora (Bamboo, Cedar, Sakura, Autumn Maples, Rocks, Rice) ---
-  buildInstancedNature(rng, occupied);
-  // --- Build Iconic Landmarks (Shrines, Onsens, Villages, Bridges, Firewood Pickups) ---
-  buildShrines();
-  buildOnsens();
-  buildVillages();
-  buildBridges(bridgeCoords);
+  // --- Build 3D Stepped Roguelike World Meshes ---
+  buildRoguelikeWorldMeshes(rng);
+  buildLandmarkEffects();
   buildPickups(rng, occupied);
-  // --- Build Drifting Clouds & Ambient Particles (Sakura Petals, Fireflies, Snow) ---
-  buildCloudsAndAtmosphere(rng, topGX, topGZ, topH);
-  // --- Pre-render Static Minimap Background ---
+  buildAtmosphere(rng, topGX, topGZ);
   renderStaticMinimap();
 
-  // Position player cleanly on the starting meadow trailhead facing Sakura Hill & Mt. Summit
+  // Invisible raycast mesh for smooth click-to-hike
+  const pGeo = new THREE.PlaneGeometry(WORLD_SIZE, WORLD_SIZE, GRID - 1, GRID - 1);
+  pGeo.rotateX(-Math.PI / 2);
+  const pos = pGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const gx = i % GRID, gz = Math.floor(i / GRID);
+    pos.setY(i, heightGrid[tileIdx(gx, gz)]);
+  }
+  pickPlaneMesh = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ visible: false }));
+  pickPlaneMesh.userData.ownGeo = true;
+  worldGroup.add(pickPlaneMesh);
+
+  // Place player '@' on trailhead facing Sakura Hill & Summit
   player.x = startSpot.x;
   player.z = startSpot.z;
   player.y = sampleHeight(player.x, player.z);
   player.facing = Math.atan2(shrines[0].x - player.x, shrines[0].z - player.z);
   player.lastBiome = sampleBiome(player.x, player.z);
-  player.peakAlt = Math.round(Math.max(0, player.y) * 100);
+  player.lastElev = sampleElev(player.x, player.z);
+  player.peakAlt = player.lastElev * 100;
 }
 
-function flattenArea(cgx, cgz, radius, targetH) {
-  const r = Math.ceil(radius);
-  for (let dz = -r; dz <= r; dz++) {
-    for (let dx = -r; dx <= r; dx++) {
-      const gx = cgx + dx, gz = cgz + dz;
-      if (gx < 1 || gx >= GRID || gz < 1 || gz >= GRID) continue;
-      const d = Math.hypot(dx, dz);
-      if (d <= radius) {
-        const t = Math.pow(1 - d / radius, 1.4);
-        const k = gridIdx(gx, gz);
-        heights[k] = THREE.MathUtils.lerp(heights[k], targetH, t * 0.88);
-      }
-    }
-  }
-}
-
-function carveTrail(x0, z0, x1, z1, bridgeCoords, rng) {
-  const steps = Math.ceil(Math.hypot(x1 - x0, z1 - z0) * 1.8);
-  const perpX = -(z1 - z0) / Math.max(1, Math.hypot(x1 - x0, z1 - z0));
-  const perpZ = (x1 - x0) / Math.max(1, Math.hypot(x1 - x0, z1 - z0));
-  const curveAmp = (rng() - 0.5) * 9;
-  for (let i = 0; i <= steps; i++) {
+function carveTrail(x0, z0, x1, z1, riverMask, rng) {
+  const steps = Math.ceil(Math.hypot(x1 - x0, z1 - z0) * 2.2);
+  const len = Math.max(1, Math.hypot(x1 - x0, z1 - z0));
+  const px = -(z1 - z0) / len, pz = (x1 - x0) / len;
+  const bendAmp = (rng() - 0.5) * 5.5;
+  for (let i = 1; i < steps; i++) {
     const t = i / steps;
-    const bend = Math.sin(t * Math.PI) * curveAmp;
-    const gx = THREE.MathUtils.clamp(Math.round(x0 + (x1 - x0) * t + perpX * bend), 2, GRID - 2);
-    const gz = THREE.MathUtils.clamp(Math.round(z0 + (z1 - z0) * t + perpZ * bend), 2, GRID - 2);
-    const k = gridIdx(gx, gz);
-    if (heights[k] <= 0.25) continue;
-    if (riverMask[k]) {
-      bridgeMask[k] = 1;
-      const wx = gridToWorld(gx), wz = gridToWorld(gz);
-      if (!bridgeCoords.some(b => Math.hypot(b.x - wx, b.z - wz) < 5.5)) {
-        const angle = Math.atan2(x1 - x0, z1 - z0);
-        bridgeCoords.push({ x: wx, z: wz, y: Math.max(0.6, heights[k] + 0.35), angle });
-      }
-    } else {
-      pathMask[k] = 1;
-    }
+    const bend = Math.sin(t * Math.PI) * bendAmp;
+    const gx = THREE.MathUtils.clamp(Math.round(x0 + (x1 - x0) * t + px * bend), 2, GRID - 3);
+    const gz = THREE.MathUtils.clamp(Math.round(z0 + (z1 - z0) * t + pz * bend), 2, GRID - 3);
+    const k = tileIdx(gx, gz);
+    const cur = biomeGrid[k];
+    if (cur === BIOME.OCEAN || cur === BIOME.TORII || cur === BIOME.ONSEN || cur === BIOME.VILLAGE) continue;
+    if (riverMask[k]) biomeGrid[k] = BIOME.BRIDGE;
+    else biomeGrid[k] = BIOME.PATH;
   }
 }
 
-function buildTerrainMesh() {
-  const geo = new THREE.PlaneGeometry(WORLD_SIZE, WORLD_SIZE, GRID, GRID);
-  geo.rotateX(-Math.PI / 2);
-  const pos = geo.attributes.position;
-  const colors = new Float32Array(pos.count * 3);
-  const tmpC = new THREE.Color();
-
-  for (let gz = 0; gz <= GRID; gz++) {
-    for (let gx = 0; gx <= GRID; gx++) {
-      const idx = gridIdx(gx, gz);
-      const h = heights[idx];
-      pos.setY(idx, h);
-
-      const b = biomes[idx];
-      if (pathMask[idx] && h > 0.3) {
-        tmpC.copy(COLORS.path);
-      } else {
-        switch (b) {
-          case BIOME.OCEAN: tmpC.copy(h > -0.35 ? COLORS.sand : COLORS.oceanDeep); break;
-          case BIOME.MARSH: tmpC.copy(COLORS.marsh); break;
-          case BIOME.PADDY: tmpC.copy(COLORS.paddy); break;
-          case BIOME.FIELD: tmpC.copy(COLORS.field); break;
-          case BIOME.BAMBOO: tmpC.copy(COLORS.bambooGround); break;
-          case BIOME.CEDAR: tmpC.copy(COLORS.cedarGround); break;
-          case BIOME.SAKURA: tmpC.copy(COLORS.sakuraGround); break;
-          case BIOME.AUTUMN: tmpC.copy(COLORS.autumnGround); break;
-          case BIOME.MOUNTAIN: tmpC.copy(COLORS.mountain); break;
-          case BIOME.ROCK: tmpC.copy(COLORS.rock); break;
-          case BIOME.SNOW: tmpC.copy(COLORS.snow); break;
-          case BIOME.RIVER: tmpC.copy(COLORS.river).lerp(COLORS.rock, 0.32); break;
-          default: tmpC.copy(COLORS.field);
-        }
-      }
-      // Subtle altitude & shoreline shading
-      if (h > 0.16 && h < 0.72 && b !== BIOME.RIVER) {
-        tmpC.lerp(COLORS.sand, (0.72 - h) / 0.56 * 0.65);
-      }
-      if (h > 13.5 && b !== BIOME.SNOW) {
-        tmpC.lerp(COLORS.snow, THREE.MathUtils.clamp((h - 13.5) / 2.2, 0, 0.8));
-      }
-      // Subtle micro-variation per vertex
-      const vShift = ((gx * 73 + gz * 151) % 17 - 8) * 0.004;
-      tmpC.offsetHSL(0, 0, vShift);
-      colors[idx * 3] = tmpC.r;
-      colors[idx * 3 + 1] = tmpC.g;
-      colors[idx * 3 + 2] = tmpC.b;
-    }
-  }
-  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  geo.computeVertexNormals();
-
-  terrainMesh = new THREE.Mesh(geo, sharedMat.terrain);
-  terrainMesh.receiveShadow = true;
-  terrainMesh.userData.ownGeo = true;
-  worldGroup.add(terrainMesh);
-}
-
-function buildWaterAndRivers(riverPaths) {
-  // Endless shimmering Japanese Sea plane
-  const seaGeo = new THREE.PlaneGeometry(WORLD_SIZE * 3.4, WORLD_SIZE * 3.4, 24, 24);
-  seaGeo.rotateX(-Math.PI / 2);
-  waterMesh = new THREE.Mesh(seaGeo, sharedMat.water);
-  waterMesh.position.y = SEA_LEVEL + 0.12;
-  waterMesh.receiveShadow = true;
-  waterMesh.userData.ownGeo = true;
-  worldGroup.add(waterMesh);
-
-  // Flowing river ribbons carved smoothly down the mountain
-  for (const rPath of riverPaths) {
-    if (rPath.length < 4) continue;
-    const pts = [];
-    for (let i = 0; i < rPath.length; i += 2) {
-      const [rx, rz] = rPath[i];
-      const wx = gridToWorld(rx), wz = gridToWorld(rz);
-      pts.push(new THREE.Vector3(wx, Math.max(0.2, sampleHeight(wx, wz) + 0.24), wz));
-    }
-    if (pts.length < 3) continue;
-    const curve = new THREE.CatmullRomCurve3(pts);
-    const tubeGeo = new THREE.TubeGeometry(curve, pts.length * 4, 0.82, 5, false);
-    tubeGeo.scale(1, 0.22, 1);
-    // Re-offset Y so flattened tube hugs river bed
-    const pos = tubeGeo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const wx = pos.getX(i), wz = pos.getZ(i);
-      pos.setY(i, Math.max(0.18, sampleHeight(wx, wz) + 0.24));
-    }
-    tubeGeo.computeVertexNormals();
-    const riverMesh = new THREE.Mesh(tubeGeo, sharedMat.river);
-    riverMesh.userData.ownGeo = true;
-    worldGroup.add(riverMesh);
-  }
-}
-
-function buildInstancedNature(rng, occupied) {
+// --- Build Terraced 3D Plinths + All Instanced Roguelike Character Glyphs! ---
+function buildRoguelikeWorldMeshes(rng) {
   const dummy = new THREE.Object3D();
-  const isClear = (wx, wz, pad = 4.2) => !occupied.some(o => Math.hypot(o.x - wx, o.z - wz) < pad);
-
-  const bambooT = [], bambooLeafT = [];
-  const cedarTrunkT = [], cedarC1T = [], cedarC2T = [], cedarC3T = [];
-  const sakuraTrunkT = [], sakuraTop1T = [], sakuraTop2T = [];
-  const autumnTrunkT = [], autumnTop1T = [], autumnTop2T = [];
-  const rockT = [], snowRockT = [], paddyT = [];
-
-  for (let gz = 4; gz < GRID - 4; gz += 2) {
-    for (let gx = 4; gx < GRID - 4; gx += 2) {
-      const idx = gridIdx(gx, gz);
-      if (pathMask[idx] || bridgeMask[idx] || riverMask[idx]) continue;
-      const b = biomes[idx];
-      if (b === BIOME.OCEAN) continue;
-
-      const wx = gridToWorld(gx) + (rng() - 0.5) * CELL * 1.4;
-      const wz = gridToWorld(gz) + (rng() - 0.5) * CELL * 1.4;
-      const wy = sampleHeight(wx, wz);
-      if (wy < 0.35 || !isClear(wx, wz, 4.4)) continue;
-      // Avoid crowding stone trails
-      const ng = gridIdx(THREE.MathUtils.clamp(Math.round(worldToGrid(wx)), 0, GRID), THREE.MathUtils.clamp(Math.round(worldToGrid(wz)), 0, GRID));
-      if (pathMask[ng] || riverMask[ng]) continue;
-
-      if (b === BIOME.BAMBOO && rng() < 0.36) {
-        // Airy cluster of 2-3 graceful segmented bamboo stalks with feathery upper fronds
-        const n = 2 + Math.floor(rng() * 2);
-        for (let k = 0; k < n; k++) {
-          const bx = wx + (rng() - 0.5) * 1.15, bz = wz + (rng() - 0.5) * 1.15;
-          const by = sampleHeight(bx, bz);
-          const h = 3.8 + rng() * 2.6;
-          const tiltX = (rng() - 0.5) * 0.14, tiltZ = (rng() - 0.5) * 0.14;
-          dummy.position.set(bx, by + h * 0.5, bz);
-          dummy.rotation.set(tiltX, rng() * 6.28, tiltZ);
-          dummy.scale.set(1, h, 1);
-          dummy.updateMatrix();
-          bambooT.push(dummy.matrix.clone());
-
-          // Two airy feathery frond fans near top of stalk
-          for (let lf = 0; lf < 2; lf++) {
-            const fy = by + h * (0.76 + lf * 0.2);
-            const ang = rng() * 6.28;
-            dummy.position.set(bx + Math.cos(ang) * 0.25, fy, bz + Math.sin(ang) * 0.25);
-            dummy.rotation.set(0.25, ang, 0.18);
-            dummy.scale.set(0.75 + rng() * 0.45, 0.85, 0.75 + rng() * 0.45);
-            dummy.updateMatrix();
-            bambooLeafT.push(dummy.matrix.clone());
-          }
-        }
-      } else if (b === BIOME.CEDAR && rng() < 0.44) {
-        const s = 0.85 + rng() * 0.65;
-        dummy.position.set(wx, wy + 0.6 * s, wz);
-        dummy.rotation.set(0, rng() * 6.28, 0);
-        dummy.scale.set(s, s, s);
-        dummy.updateMatrix(); cedarTrunkT.push(dummy.matrix.clone());
-
-        dummy.position.set(wx, wy + 1.9 * s, wz); dummy.updateMatrix(); cedarC1T.push(dummy.matrix.clone());
-        dummy.position.set(wx, wy + 3.05 * s, wz); dummy.updateMatrix(); cedarC2T.push(dummy.matrix.clone());
-        dummy.position.set(wx, wy + 4.05 * s, wz); dummy.updateMatrix(); cedarC3T.push(dummy.matrix.clone());
-      } else if (b === BIOME.SAKURA && rng() < 0.4) {
-        const s = 0.85 + rng() * 0.52;
-        const rot = rng() * 6.28;
-        dummy.position.set(wx, wy + 0.78 * s, wz);
-        dummy.rotation.set((rng() - 0.5) * 0.18, rot, (rng() - 0.5) * 0.18);
-        dummy.scale.set(s, s, s);
-        dummy.updateMatrix(); sakuraTrunkT.push(dummy.matrix.clone());
-
-        // Sculpted 3-cluster billowing Japanese cherry blossom crown
-        dummy.position.set(wx, wy + 2.2 * s, wz);
-        dummy.rotation.set(0.1, rot, 0.08);
-        dummy.scale.set(1.22 * s, 0.72 * s, 1.15 * s);
-        dummy.updateMatrix(); sakuraTop1T.push(dummy.matrix.clone());
-
-        dummy.position.set(wx + Math.cos(rot) * 0.72 * s, wy + 1.85 * s, wz + Math.sin(rot) * 0.72 * s);
-        dummy.scale.set(0.84 * s, 0.58 * s, 0.84 * s);
-        dummy.updateMatrix(); sakuraTop2T.push(dummy.matrix.clone());
-
-        dummy.position.set(wx - Math.cos(rot) * 0.58 * s, wy + 2.02 * s, wz - Math.sin(rot) * 0.58 * s);
-        dummy.scale.set(0.76 * s, 0.55 * s, 0.76 * s);
-        dummy.updateMatrix(); sakuraTop1T.push(dummy.matrix.clone());
-      } else if (b === BIOME.AUTUMN && rng() < 0.44) {
-        const s = 0.82 + rng() * 0.56;
-        const rot = rng() * 6.28;
-        dummy.position.set(wx, wy + 0.74 * s, wz);
-        dummy.rotation.set((rng() - 0.5) * 0.14, rot, (rng() - 0.5) * 0.14);
-        dummy.scale.set(s, s, s);
-        dummy.updateMatrix(); autumnTrunkT.push(dummy.matrix.clone());
-
-        const mainList = rng() < 0.52 ? autumnTop1T : autumnTop2T;
-        const accentList = mainList === autumnTop1T ? autumnTop2T : autumnTop1T;
-        dummy.position.set(wx, wy + 2.15 * s, wz);
-        dummy.scale.set(1.16 * s, 0.78 * s, 1.12 * s);
-        dummy.updateMatrix(); mainList.push(dummy.matrix.clone());
-
-        dummy.position.set(wx + Math.cos(rot) * 0.62 * s, wy + 1.88 * s, wz + Math.sin(rot) * 0.62 * s);
-        dummy.scale.set(0.78 * s, 0.58 * s, 0.78 * s);
-        dummy.updateMatrix(); accentList.push(dummy.matrix.clone());
-      } else if ((b === BIOME.ROCK || b === BIOME.MOUNTAIN) && rng() < 0.34) {
-        const s = 0.5 + rng() * 1.15;
-        dummy.position.set(wx, wy + s * 0.3, wz);
-        dummy.rotation.set(rng() * 3, rng() * 3, rng() * 3);
-        dummy.scale.set(s * 1.2, s * 0.82, s);
-        dummy.updateMatrix(); rockT.push(dummy.matrix.clone());
-      } else if (b === BIOME.SNOW && rng() < 0.25) {
-        const s = 0.55 + rng() * 0.95;
-        dummy.position.set(wx, wy + s * 0.25, wz);
-        dummy.rotation.set(rng() * 3, rng() * 3, rng() * 3);
-        dummy.scale.set(s * 1.1, s * 0.75, s);
-        dummy.updateMatrix(); snowRockT.push(dummy.matrix.clone());
-      } else if (b === BIOME.PADDY && rng() < 0.55) {
-        // Rows of bright green terraced rice tufts
-        for (let k = 0; k < 3; k++) {
-          dummy.position.set(wx + (k - 1) * 0.55, wy + 0.22, wz);
-          dummy.rotation.set(0, rng() * 3, 0);
-          dummy.scale.set(1, 0.8 + rng() * 0.5, 1);
-          dummy.updateMatrix(); paddyT.push(dummy.matrix.clone());
-        }
-      }
-    }
-  }
-
-  const addInst = (geo, mat, list, cast = true) => {
-    if (!list.length) return;
-    const m = new THREE.InstancedMesh(geo, mat, list.length);
-    for (let i = 0; i < list.length; i++) m.setMatrixAt(i, list[i]);
-    m.instanceMatrix.needsUpdate = true;
-    m.castShadow = cast;
-    m.receiveShadow = true;
-    worldGroup.add(m);
+  const cTmp = new THREE.Color();
+  const vary = (baseCol, amt = 0.055) => {
+    cTmp.copy(baseCol);
+    cTmp.offsetHSL((rng() - 0.5) * amt * 0.5, (rng() - 0.5) * amt, (rng() - 0.5) * amt);
+    return cTmp.clone();
   };
 
-  addInst(sharedGeo.bambooStalk, sharedMat.bambooStalk, bambooT);
-  addInst(sharedGeo.bambooLeaf, sharedMat.bambooLeaf, bambooLeafT);
-  addInst(sharedGeo.cedarTrunk, sharedMat.bark, cedarTrunkT);
-  addInst(sharedGeo.cedarCone1, sharedMat.cedar, cedarC1T);
-  addInst(sharedGeo.cedarCone2, sharedMat.cedar, cedarC2T);
-  addInst(sharedGeo.cedarCone3, sharedMat.cedar, cedarC3T);
-  addInst(sharedGeo.treeTrunk, sharedMat.bark, sakuraTrunkT);
-  addInst(sharedGeo.foliageBlob, sharedMat.sakura, sakuraTop1T);
-  addInst(sharedGeo.foliageBlob, sharedMat.sakuraDeep, sakuraTop2T);
-  addInst(sharedGeo.treeTrunk, sharedMat.bark, autumnTrunkT);
-  addInst(sharedGeo.foliageBlob, sharedMat.autumn1, autumnTop1T);
-  addInst(sharedGeo.foliageBlob, sharedMat.autumn2, autumnTop2T);
-  addInst(sharedGeo.rock, sharedMat.rock, rockT);
-  addInst(sharedGeo.rock, sharedMat.snowRock, snowRockT);
-  addInst(sharedGeo.grassTuft, sharedMat.paddyRice, paddyT, false);
+  // 1. Stepped 3D Terrain Plinth Blocks (so elevation 0..10 feels unmistakably 3D!)
+  const total = GRID * GRID;
+  const plinthMesh = new THREE.InstancedMesh(sharedGeo.plinth, sharedMat.plinth, total);
+  plinthMesh.receiveShadow = true;
+  plinthMesh.castShadow = true;
+
+  const buckets = {
+    ocean: [], river: [], marsh: [], paddy: [], field: [], path: [], bridge: [],
+    bamboo: [], cedar: [], autumn: [], sakura: [], sakuraDot: [],
+    mountain: [], rock: [], snow: [], village: [], onsen: [], torii: [],
+  };
+
+  for (let gz = 0; gz < GRID; gz++) {
+    for (let gx = 0; gx < GRID; gx++) {
+      const idx = tileIdx(gx, gz);
+      const wx = gridToWorld(gx), wz = gridToWorld(gz);
+      const h = heightGrid[idx];
+      const b = biomeGrid[idx];
+
+      // Plinth block height & rich subtle tinted base color
+      const blockH = Math.max(0.6, h + 2.0);
+      dummy.position.set(wx, h - blockH / 2, wz);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, blockH, 1);
+      dummy.updateMatrix();
+      plinthMesh.setMatrixAt(idx, dummy.matrix);
+
+      // Subtle biome-harmonized terrain block tint (darkened so the crisp roguelike glyph on top pops!)
+      let pCol = COLORS.plinthBase;
+      if (b === BIOME.OCEAN) pCol = COLORS.oceanPlinth;
+      else if (b === BIOME.RIVER) pCol = mixCol(COLORS.oceanPlinth, COLORS.riverGlyph, 0.25);
+      else if (b === BIOME.SNOW) pCol = mixCol(COLORS.plinthBase, COLORS.snowGlyph, _light ? 0.52 : 0.28);
+      else if (b === BIOME.ROCK || b === BIOME.MOUNTAIN) pCol = mixCol(COLORS.plinthBase, COLORS.rockGlyph, 0.25);
+      else if (b === BIOME.SAKURA) pCol = mixCol(COLORS.plinthBase, COLORS.sakuraGlyph, _light ? 0.16 : 0.14);
+      else if (b === BIOME.AUTUMN) pCol = mixCol(COLORS.plinthBase, COLORS.autumnGlyph1, _light ? 0.18 : 0.14);
+      else if (b === BIOME.BAMBOO || b === BIOME.CEDAR || b === BIOME.FIELD || b === BIOME.PADDY) {
+        pCol = mixCol(COLORS.plinthBase, COLORS.fieldGlyph, _light ? 0.16 : 0.12);
+      } else if (b === BIOME.PATH) pCol = mixCol(COLORS.plinthBase, COLORS.pathGlyph, _light ? 0.24 : 0.18);
+      else if (b === BIOME.BRIDGE) pCol = mixCol(COLORS.plinthBase, COLORS.bridgeGlyph, 0.35);
+      else if (b === BIOME.ONSEN) pCol = mixCol(COLORS.plinthBase, COLORS.onsenGlyph, 0.3);
+      else if (b === BIOME.TORII) pCol = mixCol(COLORS.plinthBase, COLORS.toriiGlyph, 0.22);
+      plinthMesh.setColorAt(idx, vary(pCol, 0.03));
+
+      // Place Ground & Standing 3D Roguelike Character Glyphs!
+      const pushGround = (key, color, yOff = 0.03) => {
+        dummy.position.set(wx, h + yOff, wz);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        buckets[key].push({ m: dummy.matrix.clone(), c: color, tileIdx: idx });
+      };
+
+      const pushStand = (key, color, scaleY = 1.0, ox = 0, oz = 0, rotY = 0) => {
+        // Slight backward tilt toward camera angle makes every standing roguelike glyph razor-sharp from isometric view!
+        dummy.position.set(wx + ox, h + 0.65 * scaleY, wz + oz);
+        dummy.rotation.set(-0.28, rotY, 0);
+        dummy.scale.set(scaleY, scaleY, 1);
+        dummy.updateMatrix();
+        buckets[key].push({ m: dummy.matrix.clone(), c: color });
+      };
+
+      switch (b) {
+        case BIOME.OCEAN:
+          pushGround('ocean', vary(COLORS.oceanGlyph, 0.08));
+          break;
+        case BIOME.RIVER:
+          pushGround('river', vary(COLORS.riverGlyph, 0.08));
+          break;
+        case BIOME.MARSH:
+          pushGround('marsh', vary(COLORS.marshGlyph, 0.06));
+          break;
+        case BIOME.PADDY:
+          pushGround('paddy', vary(COLORS.paddyGlyph, 0.06));
+          break;
+        case BIOME.FIELD:
+          pushGround('field', vary(COLORS.fieldGlyph, 0.07));
+          break;
+        case BIOME.PATH:
+          pushGround('path', vary(COLORS.pathGlyph, 0.04));
+          break;
+        case BIOME.BRIDGE:
+          pushGround('bridge', vary(COLORS.bridgeGlyph, 0.04), 0.14);
+          break;
+        case BIOME.BAMBOO:
+          pushGround('field', vary(COLORS.bambooGlyph, 0.06).multiplyScalar(0.55));
+          pushStand('bamboo', vary(COLORS.bambooGlyph, 0.07), 1.35 + rng() * 0.35, (rng() - 0.5) * 0.3, (rng() - 0.5) * 0.3);
+          if (rng() < 0.45) pushStand('bamboo', vary(COLORS.bambooGlyph, 0.08), 1.1 + rng() * 0.3, (rng() - 0.5) * 0.6, (rng() - 0.5) * 0.6);
+          break;
+        case BIOME.CEDAR:
+          pushGround('field', vary(COLORS.cedarGlyph, 0.06).multiplyScalar(0.55));
+          pushStand('cedar', vary(COLORS.cedarGlyph, 0.07), 1.12 + rng() * 0.3, (rng() - 0.5) * 0.25, (rng() - 0.5) * 0.25);
+          break;
+        case BIOME.AUTUMN:
+          pushGround('field', vary(COLORS.autumnGlyph2, 0.06).multiplyScalar(0.55));
+          pushStand('autumn', vary(rng() < 0.55 ? COLORS.autumnGlyph1 : COLORS.autumnGlyph2, 0.08), 1.08 + rng() * 0.3, (rng() - 0.5) * 0.25, (rng() - 0.5) * 0.25);
+          break;
+        case BIOME.SAKURA:
+          pushGround('sakuraDot', vary(COLORS.sakuraGlyph, 0.06));
+          if (rng() < 0.76) pushStand('sakura', vary(COLORS.sakuraGlyph, 0.08), 0.92 + rng() * 0.38, (rng() - 0.5) * 0.35, (rng() - 0.5) * 0.35);
+          break;
+        case BIOME.MOUNTAIN:
+          pushStand('mountain', vary(COLORS.mountainGlyph, 0.07), 1.08 + rng() * 0.22);
+          break;
+        case BIOME.ROCK:
+          pushStand('rock', vary(COLORS.rockGlyph, 0.06), 1.0 + rng() * 0.22);
+          break;
+        case BIOME.SNOW:
+          pushStand('snow', vary(COLORS.snowGlyph, 0.04), 1.18 + rng() * 0.24);
+          break;
+        case BIOME.VILLAGE:
+          pushGround('path', COLORS.pathGlyph);
+          pushStand('village', vary(COLORS.villageGlyph, 0.05), 1.32);
+          break;
+        case BIOME.ONSEN:
+          pushGround('onsen', COLORS.onsenGlyph, 0.05);
+          break;
+        case BIOME.TORII:
+          pushGround('path', COLORS.pathGlyph);
+          pushStand('torii', COLORS.toriiGlyph, 1.75);
+          break;
+      }
+    }
+  }
+
+  plinthMesh.instanceMatrix.needsUpdate = true;
+  if (plinthMesh.instanceColor) plinthMesh.instanceColor.needsUpdate = true;
+  worldGroup.add(plinthMesh);
+
+  // Build each InstancedMesh glyph layer
+  const buildLayer = (key, geo, mat, { cast = false, sway = false } = {}) => {
+    const list = buckets[key];
+    if (!list.length) return null;
+    const im = new THREE.InstancedMesh(geo, mat, list.length);
+    for (let i = 0; i < list.length; i++) {
+      im.setMatrixAt(i, list[i].m);
+      im.setColorAt(i, list[i].c);
+    }
+    im.instanceMatrix.needsUpdate = true;
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    im.castShadow = cast;
+    im.receiveShadow = true;
+    worldGroup.add(im);
+    if (sway) swayGlyphMeshes.push({ mesh: im, phase: rng() * 6.28 });
+    return im;
+  };
+
+  waterInst = buildLayer('ocean', sharedGeo.groundQuad, sharedMat.ocean);
+  waterTileIndices = buckets.ocean.map((_, i) => i);
+  riverInst = buildLayer('river', sharedGeo.groundQuad, sharedMat.river);
+  riverTileIndices = buckets.river.map((_, i) => i);
+
+  buildLayer('marsh', sharedGeo.groundQuad, sharedMat.marsh);
+  buildLayer('paddy', sharedGeo.groundQuad, sharedMat.paddy);
+  buildLayer('field', sharedGeo.groundQuad, sharedMat.field);
+  buildLayer('path', sharedGeo.groundQuad, sharedMat.path);
+  buildLayer('bridge', sharedGeo.groundQuad, sharedMat.bridge);
+  buildLayer('sakuraDot', sharedGeo.groundQuad, sharedMat.sakuraDot);
+  buildLayer('onsen', sharedGeo.groundQuad, sharedMat.onsen);
+
+  buildLayer('bamboo', sharedGeo.tallQuad, sharedMat.bamboo, { cast: true, sway: true });
+  buildLayer('cedar', sharedGeo.standQuad, sharedMat.cedar, { cast: true, sway: true });
+  buildLayer('autumn', sharedGeo.standQuad, sharedMat.autumn, { cast: true, sway: true });
+  buildLayer('sakura', sharedGeo.standQuad, sharedMat.sakura, { cast: true, sway: true });
+  buildLayer('mountain', sharedGeo.standQuad, sharedMat.mountain, { cast: true });
+  buildLayer('rock', sharedGeo.standQuad, sharedMat.rock, { cast: true });
+  buildLayer('snow', sharedGeo.standQuad, sharedMat.snow, { cast: true });
+  buildLayer('village', sharedGeo.standQuad, sharedMat.village, { cast: true });
+  buildLayer('torii', sharedGeo.tallQuad, sharedMat.torii, { cast: true });
 }
 
-// --- Iconic Handcrafted Landmarks ---
-function buildShrines() {
+function buildLandmarkEffects() {
+  // Shrine spirit beacons & warm shrine lights
   for (const s of shrines) {
     const g = new THREE.Group();
     g.position.set(s.x, s.y, s.z);
-
-    // Deeply-anchored Stone Shrine Terrace Base (hugs mountain peaks with zero overhang!)
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 3.8, 2.6, 8), sharedMat.stoneLantern);
-    base.position.y = -0.95; base.receiveShadow = true; base.castShadow = true; g.add(base);
-
-    // Vermilion Torii Gate (鳥居)
-    const torii = new THREE.Group();
-    torii.position.set(0, 0.3, 0.9);
-    const pillarGeo = new THREE.CylinderGeometry(0.18, 0.22, 3.8, 8);
-    const pL = new THREE.Mesh(pillarGeo, sharedMat.torii); pL.position.set(-1.35, 1.9, 0); pL.castShadow = true;
-    const pR = new THREE.Mesh(pillarGeo, sharedMat.torii); pR.position.set(1.35, 1.9, 0); pR.castShadow = true;
-    const nuki = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.24, 0.24), sharedMat.torii); nuki.position.set(0, 3.05, 0); nuki.castShadow = true;
-    const kasagi = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.26, 0.38), sharedMat.torii); kasagi.position.set(0, 3.8, 0); kasagi.castShadow = true;
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(4.65, 0.14, 0.44), sharedMat.toriiCap); cap.position.set(0, 3.98, 0);
-    const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.62, 0.14), sharedMat.toriiCap); plaque.position.set(0, 3.45, 0);
-    // Golden Shrine Bell hanging from nuki
-    const bell = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), sharedMat.shojiGlow);
-    bell.position.set(0, 2.75, 0);
-    torii.add(pL, pR, nuki, kasagi, cap, plaque, bell);
-    g.add(torii);
-
-    // Small Hokora Wooden Shrine behind the gate
-    const hokora = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.2, 1.2), sharedMat.woodBridge);
-    hokora.position.set(0, 0.9, -1.25); hokora.castShadow = true; g.add(hokora);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.45, 0.85, 4), sharedMat.toriiCap);
-    roof.rotation.y = Math.PI / 4; roof.position.set(0, 1.88, -1.25); roof.castShadow = true; g.add(roof);
-
-    // Twin Stone Lanterns (Tōrō) flanking the shrine
-    for (const sx of [-2.1, 2.1]) {
-      const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 1.1, 6), sharedMat.stoneLantern);
-      stand.position.set(sx, 0.75, 1.35); g.add(stand);
-      const bulb = new THREE.Mesh(sharedGeo.lanternBox, sharedMat.shojiGlow);
-      bulb.position.set(sx, 1.45, 1.35); g.add(bulb);
-      const lCap = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.35, 4), sharedMat.stoneLantern);
-      lCap.rotation.y = Math.PI / 4; lCap.position.set(sx, 1.82, 1.35); g.add(lCap);
-    }
-
-    // Tall Ethereal Spirit Beacon Ribbon visible across valleys so players can navigate by landmarks!
     const beacon = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.35, 1.15, s.isSummit ? 26 : 16, 12, 1, true),
+      new THREE.CylinderGeometry(0.32, 1.05, s.isSummit ? 22 : 14, 12, 1, true),
       sharedMat.beaconActive.clone(),
     );
-    beacon.position.y = (s.isSummit ? 13 : 8) + 1.2;
+    beacon.position.y = (s.isSummit ? 11 : 7) + 1.0;
     g.add(beacon);
 
-    const light = new THREE.PointLight(COLORS.ember, _light ? 0 : 12, 18, 1.6);
-    light.position.set(0, 2.5, 0);
+    const light = new THREE.PointLight(COLORS.toriiGlyph, _light ? 0 : 12, 14, 1.5);
+    light.position.set(0, 2.2, 0.5);
     g.add(light);
 
-    s.mesh = g;
     s.beacon = beacon;
-    s.bell = bell;
     s.light = light;
     worldGroup.add(g);
   }
-}
 
-function buildOnsens() {
+  // Rising '~' roguelike steam glyphs over every Onsen (◎)
   for (const o of onsens) {
     const g = new THREE.Group();
     g.position.set(o.x, o.y, o.z);
-
-    // Steaming turquoise hot-spring pool
-    const pool = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.4, 0.35, 16), sharedMat.onsenWater);
-    pool.position.y = 0.08; g.add(pool);
-
-    // Ring of smooth river boulders cradling the hot spring
-    for (let i = 0; i < 14; i++) {
-      const a = (i / 14) * Math.PI * 2;
-      const r = 2.6 + (i % 2) * 0.25;
-      const rock = new THREE.Mesh(sharedGeo.rock, sharedMat.rock);
-      rock.position.set(Math.cos(a) * r, 0.35 + (i % 3) * 0.14, Math.sin(a) * r);
-      rock.scale.set(0.75, 0.55, 0.68);
-      rock.rotation.set(a, a * 2, 0);
-      rock.castShadow = true;
-      g.add(rock);
+    for (let i = 0; i < 4; i++) {
+      const sp = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.85), sharedMat.steam.clone());
+      sp.position.set((i - 1.5) * 0.35, 0.6 + i * 0.5, (i % 2 - 0.5) * 0.3);
+      g.add(sp);
+      steamSprites.push({ mesh: sp, phase: i * 0.25, ox: sp.position.x, oz: sp.position.z });
     }
-
-    // Hinoki Bamboo Water Spout & Wooden Bath Bucket
-    const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 1.6, 6), sharedMat.bambooStalk);
-    spout.position.set(-2.3, 1.15, -0.8);
-    spout.rotation.z = -1.15;
-    g.add(spout);
-
-    const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.32, 10), sharedMat.woodBridge);
-    bucket.position.set(2.3, 0.38, 1.5);
-    g.add(bucket);
-
-    // Subtle warm lantern beside the onsen
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.8, 6), sharedMat.bark);
-    post.position.set(2.8, 0.9, -1.6); g.add(post);
-    const lBox = new THREE.Mesh(sharedGeo.lanternBox, sharedMat.shojiGlow);
-    lBox.position.set(2.8, 1.9, -1.6); g.add(lBox);
-
-    // Animated Steam Puffs rising gently from the pool
-    for (let i = 0; i < 6; i++) {
-      const puff = new THREE.Mesh(sharedGeo.steamPuff, sharedMat.steam.clone());
-      puff.position.set((Math.cos(i * 1.7) * 1.1), 0.4 + i * 0.55, (Math.sin(i * 2.1) * 1.1));
-      g.add(puff);
-      steamPuffs.push({ mesh: puff, phase: i * 1.05, ox: puff.position.x, oz: puff.position.z });
-    }
-
-    o.mesh = g;
+    const oLight = new THREE.PointLight(COLORS.onsenGlyph, _light ? 0 : 10, 12, 1.5);
+    oLight.position.set(0, 1.6, 0);
+    g.add(oLight);
     worldGroup.add(g);
   }
-}
 
-function buildVillages() {
+  // Warm village hearth lights
   for (const v of villages) {
-    const g = new THREE.Group();
-    g.position.set(v.x, v.y, v.z);
-
-    // 2 Traditional Minka Thatched Cottages
-    const houseOffsets = [[-2.4, -1.6, 0.3], [2.4, -1.2, -0.45]];
-    for (const [hx, hz, rot] of houseOffsets) {
-      const h = new THREE.Group();
-      h.position.set(hx, 0, hz);
-      h.rotation.y = rot;
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.75, 2.2), sharedMat.plaster);
-      wall.position.y = 0.88; wall.castShadow = true; wall.receiveShadow = true; h.add(wall);
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(2.45, 1.65, 4), sharedMat.thatch);
-      roof.rotation.y = Math.PI / 4; roof.position.y = 2.48; roof.castShadow = true; h.add(roof);
-      // Warm Glowing Shoji Paper Windows
-      const win = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.85), sharedMat.shojiGlow);
-      win.position.set(0, 0.92, 1.12); h.add(win);
-      g.add(h);
-    }
-
-    // Iconic Red Teahouse Umbrella (Nodate-gasa) & Bench
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 2.3, 6), sharedMat.bark);
-    pole.position.set(0, 1.15, 1.8); g.add(pole);
-    const umbrella = new THREE.Mesh(new THREE.ConeGeometry(1.55, 0.48, 12), sharedMat.torii);
-    umbrella.position.set(0, 2.35, 1.8); umbrella.castShadow = true; g.add(umbrella);
-    const bench = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.42, 0.6), sharedMat.torii);
-    bench.position.set(0, 0.22, 1.8); g.add(bench);
-
-    const vLight = new THREE.PointLight(COLORS.ember, _light ? 0 : 10, 16, 1.6);
-    vLight.position.set(0, 2.2, 0.8);
-    g.add(vLight);
-
-    v.mesh = g;
+    const vLight = new THREE.PointLight(COLORS.villageGlyph, _light ? 0 : 12, 15, 1.5);
+    vLight.position.set(v.x, v.y + 2.0, v.z);
     v.light = vLight;
-    worldGroup.add(g);
-  }
-}
-
-function buildBridges(bridgeCoords) {
-  for (const b of bridgeCoords) {
-    const g = new THREE.Group();
-    g.position.set(b.x, b.y, b.z);
-    g.rotation.y = b.angle;
-
-    // Arched Wooden Deck
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.22, 4.4), sharedMat.woodBridge);
-    deck.position.y = 0.28; deck.castShadow = true; deck.receiveShadow = true; g.add(deck);
-    // Vermilion Handrails
-    for (const sx of [-1.02, 1.02]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 4.5), sharedMat.torii);
-      rail.position.set(sx, 1.05, 0); g.add(rail);
-      for (const sz of [-1.9, 0, 1.9]) {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.9, 0.16), sharedMat.torii);
-        post.position.set(sx, 0.65, sz); g.add(post);
-      }
-    }
-    worldGroup.add(g);
-    bridges.push(b);
+    worldGroup.add(vLight);
   }
 }
 
 function buildPickups(rng, occupied) {
-  // 16 Forageable Firewood / Trail Supply Bundles tucked along scenic forest paths
   let placed = 0, tries = 0;
   while (placed < 16 && tries < 400) {
     tries++;
-    const gx = 10 + Math.floor(rng() * (GRID - 20));
-    const gz = 10 + Math.floor(rng() * (GRID - 20));
-    const idx = gridIdx(gx, gz);
-    const b = biomes[idx];
-    if (b === BIOME.OCEAN || b === BIOME.RIVER || b === BIOME.SNOW) continue;
-    const wx = gridToWorld(gx), wz = gridToWorld(gz), wy = sampleHeight(wx, wz);
-    if (wy < 1.2 || wy > 11.5) continue;
-    if (occupied.some(o => Math.hypot(o.x - wx, o.z - wz) < 7)) continue;
-    if (pickups.some(p => Math.hypot(p.x - wx, p.z - wz) < 12)) continue;
+    const gx = 6 + Math.floor(rng() * (GRID - 12));
+    const gz = 6 + Math.floor(rng() * (GRID - 12));
+    const b = biomeGrid[tileIdx(gx, gz)];
+    if (b === BIOME.OCEAN || b === BIOME.RIVER || b === BIOME.SNOW || b === BIOME.TORII || b === BIOME.ONSEN || b === BIOME.VILLAGE) continue;
+    const wx = gridToWorld(gx), wz = gridToWorld(gz), wy = heightGrid[tileIdx(gx, gz)];
+    if (occupied.some(o => Math.hypot(o.x - wx, o.z - wz) < 6)) continue;
+    if (pickups.some(p => Math.hypot(p.x - wx, p.z - wz) < 10)) continue;
 
     const g = new THREE.Group();
-    g.position.set(wx, wy + 0.32, wz);
-    for (let i = 0; i < 3; i++) {
-      const log = new THREE.Mesh(sharedGeo.pickupLog, sharedMat.pickup);
-      log.rotation.z = Math.PI / 2;
-      log.position.set(0, (i === 2 ? 0.18 : 0), (i - 1) * 0.16);
-      g.add(log);
-    }
+    g.position.set(wx, wy + 0.72, wz);
+    const glyph = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.05), sharedMat.pickup);
+    glyph.rotation.x = -0.28;
+    g.add(glyph);
     const ring = new THREE.Mesh(
-      new THREE.RingGeometry(0.55, 0.72, 16),
-      new THREE.MeshBasicMaterial({ color: COLORS.ember, side: THREE.DoubleSide, transparent: true, opacity: 0.45 }),
+      new THREE.RingGeometry(0.42, 0.56, 16),
+      new THREE.MeshBasicMaterial({ color: COLORS.emberGlyph, side: THREE.DoubleSide, transparent: true, opacity: 0.45 }),
     );
     ring.rotation.x = -Math.PI / 2;
-    ring.position.y = -0.22;
+    ring.position.y = -0.62;
     g.add(ring);
-
     worldGroup.add(g);
     pickups.push({ x: wx, z: wz, y: wy, mesh: g, taken: false, phase: rng() * 6.28 });
     placed++;
   }
 }
 
-function buildCloudsAndAtmosphere(rng, peakGX, peakGZ, peakH) {
-  // High Drifting Clouds around the summit
-  cloudsGroup = new THREE.Group();
-  for (let i = 0; i < 14; i++) {
-    const cg = new THREE.Group();
-    const angle = (i / 14) * Math.PI * 2;
-    const dist = 24 + rng() * 48;
-    cg.position.set(Math.cos(angle) * dist, peakH + 3 + rng() * 10, Math.sin(angle) * dist);
-    const puffs = 3 + Math.floor(rng() * 3);
-    for (let p = 0; p < puffs; p++) {
-      const m = new THREE.Mesh(sharedGeo.cloudPuff, sharedMat.cloud);
-      const s = 2.2 + rng() * 2.4;
-      m.position.set((p - 1.5) * 2.4, (rng() - 0.5) * 0.9, (rng() - 0.5) * 1.6);
-      m.scale.set(s * 1.4, s * 0.6, s);
-      cg.add(m);
-    }
-    cg.userData.speed = 0.5 + rng() * 0.6;
-    cloudsGroup.add(cg);
-  }
-  worldGroup.add(cloudsGroup);
-
-  // Drifting Cherry Blossom Petals
-  const makeAmbientPoints = (count, color, size, minY, maxY, spread = WORLD_SIZE * 0.85) => {
+function buildAtmosphere(rng, peakGX, peakGZ) {
+  const makeParticles = (count, color, size, minY, maxY, spread = WORLD_SIZE * 0.85, tex = glyphTex.dot) => {
     const geo = new THREE.BufferGeometry();
     const arr = new Float32Array(count * 3);
     const phases = new Float32Array(count);
@@ -2052,20 +1585,20 @@ function buildCloudsAndAtmosphere(rng, peakGX, peakGZ, peakH) {
       phases[i] = rng() * 6.28;
     }
     geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-    const mat = new THREE.PointsMaterial({ color, size, map: textures.dot, transparent: true, opacity: 0.85, depthWrite: false });
+    const mat = new THREE.PointsMaterial({ color, size, map: tex, transparent: true, opacity: 0.88, depthWrite: false });
     const pts = new THREE.Points(geo, mat);
-    pts.userData = { ownGeo: true, phases, minY, maxY };
+    pts.userData = { ownGeo: true, phases };
     worldGroup.add(pts);
     return pts;
   };
 
-  petalSystem = makeAmbientPoints(190, COLORS.sakura, 0.48, 1.5, 16);
-  fireflySystem = makeAmbientPoints(140, COLORS.ember, 0.62, 0.8, 7.5, WORLD_SIZE * 0.72);
-  snowSystem = makeAmbientPoints(140, COLORS.snow, 0.42, 11, 28, WORLD_SIZE * 0.55);
+  petalSystem = makeParticles(160, COLORS.sakuraGlyph, 0.55, 1.2, 12, WORLD_SIZE * 0.85, glyphTex.sakura);
+  fireflySystem = makeParticles(130, COLORS.emberGlyph, 0.58, 0.9, 6.5, WORLD_SIZE * 0.72, glyphTex.dot);
+  snowSystem = makeParticles(110, COLORS.snowGlyph, 0.52, 6, 18, WORLD_SIZE * 0.45, glyphTex.flame);
   snowSystem.position.set(gridToWorld(peakGX), 0, gridToWorld(peakGZ));
 }
 
-// --- Static Minimap Terrain Canvas ---
+// --- Crisp Static Minimap matching original roguelike biome colors ---
 function renderStaticMinimap() {
   if (!minimapStaticCanvas) {
     minimapStaticCanvas = document.createElement('canvas');
@@ -2075,29 +1608,29 @@ function renderStaticMinimap() {
   const ctx = minimapStaticCanvas.getContext('2d');
   const img = ctx.createImageData(136, 136);
   const c = new THREE.Color();
-
   for (let py = 0; py < 136; py++) {
     for (let px = 0; px < 136; px++) {
-      const gx = Math.min(GRID, Math.floor((px / 136) * GRID));
-      const gz = Math.min(GRID, Math.floor((py / 136) * GRID));
-      const idx = gridIdx(gx, gz);
-      const b = biomes[idx];
-      if (pathMask[idx]) c.copy(COLORS.path);
-      else if (b === BIOME.OCEAN) c.copy(COLORS.oceanDeep);
-      else if (b === BIOME.RIVER) c.copy(COLORS.river);
-      else if (b === BIOME.SNOW) c.copy(COLORS.snow);
-      else if (b === BIOME.ROCK || b === BIOME.MOUNTAIN) c.copy(COLORS.rock);
-      else if (b === BIOME.SAKURA) c.copy(COLORS.sakura);
-      else if (b === BIOME.AUTUMN) c.copy(COLORS.autumn1);
-      else if (b === BIOME.BAMBOO) c.copy(COLORS.bamboo);
-      else if (b === BIOME.CEDAR) c.copy(COLORS.cedar);
-      else c.copy(COLORS.field);
-
+      const gx = Math.min(GRID - 1, Math.floor((px / 136) * GRID));
+      const gz = Math.min(GRID - 1, Math.floor((py / 136) * GRID));
+      const b = biomeGrid[tileIdx(gx, gz)];
+      switch (b) {
+        case BIOME.OCEAN: c.copy(COLORS.oceanPlinth); break;
+        case BIOME.RIVER: c.copy(COLORS.riverGlyph); break;
+        case BIOME.SNOW: c.copy(COLORS.snowGlyph); break;
+        case BIOME.ROCK: c.copy(COLORS.rockGlyph); break;
+        case BIOME.MOUNTAIN: c.copy(COLORS.mountainGlyph); break;
+        case BIOME.SAKURA: c.copy(COLORS.sakuraGlyph); break;
+        case BIOME.AUTUMN: c.copy(COLORS.autumnGlyph1); break;
+        case BIOME.BAMBOO: c.copy(COLORS.bambooGlyph); break;
+        case BIOME.CEDAR: c.copy(COLORS.cedarGlyph); break;
+        case BIOME.PATH: case BIOME.BRIDGE: c.copy(COLORS.pathGlyph); break;
+        default: c.copy(COLORS.fieldGlyph).multiplyScalar(0.75);
+      }
       const o = (py * 136 + px) * 4;
       img.data[o] = Math.round(c.r * 255);
       img.data[o + 1] = Math.round(c.g * 255);
       img.data[o + 2] = Math.round(c.b * 255);
-      img.data[o + 3] = 240;
+      img.data[o + 3] = 245;
     }
   }
   ctx.putImageData(img, 0, 0);
@@ -2114,20 +1647,17 @@ function drawMinimap() {
     ((wz + HALF_WORLD) / WORLD_SIZE) * 136,
   ];
 
-  // Villages (warm squares)
   for (const v of villages) {
     const [mx, my] = toMap(v.x, v.z);
     ctx.fillStyle = PALETTE.yellow;
     ctx.fillRect(mx - 3, my - 3, 6, 6);
   }
-  // Onsens (cyan rings)
   for (const o of onsens) {
     const [mx, my] = toMap(o.x, o.z);
     ctx.strokeStyle = PALETTE.cyan;
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(mx, my, 3.5, 0, Math.PI * 2); ctx.stroke();
   }
-  // Shrines (pulsing vermilion beacons if unvisited, muted dot if stamped)
   const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.006);
   for (const s of shrines) {
     const [mx, my] = toMap(s.x, s.z);
@@ -2142,39 +1672,27 @@ function drawMinimap() {
       ctx.beginPath(); ctx.arc(mx, my, 2.8, 0, Math.PI * 2); ctx.fill();
     }
   }
-  // Player directional marker
   const [px, py] = toMap(player.x, player.z);
-  ctx.save();
-  ctx.translate(px, py);
-  ctx.rotate(-player.facing + Math.PI);
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = PALETTE.yellow;
   ctx.strokeStyle = PALETTE.background;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(0, -5.5); ctx.lineTo(4, 4.5); ctx.lineTo(0, 2.2); ctx.lineTo(-4, 4.5); ctx.closePath();
-  ctx.fill(); ctx.stroke();
-  ctx.restore();
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(px, py, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 }
 
-// --- Burst Particle Emitter ---
-function emitBurst(x, y, z, colorObj, count = 28, speed = 5.5) {
+function emitBurst(x, y, z, colorObj, count = 26, speed = 5.2) {
   for (let i = 0; i < count; i++) {
     if (burstParticles.length >= 160) burstParticles.shift();
     const a = random() * Math.PI * 2;
     const sp = (0.35 + random() * 0.85) * speed;
     burstParticles.push({
-      x, y: y + 0.5, z,
-      vx: Math.cos(a) * sp,
-      vy: 2.2 + random() * speed * 0.8,
-      vz: Math.sin(a) * sp,
-      life: 0.7 + random() * 0.8,
-      maxLife: 1.4,
-      r: colorObj.r, g: colorObj.g, b: colorObj.b,
+      x, y: y + 0.6, z,
+      vx: Math.cos(a) * sp, vy: 2.0 + random() * speed * 0.75, vz: Math.sin(a) * sp,
+      life: 0.7 + random() * 0.7, r: colorObj.r, g: colorObj.g, b: colorObj.b,
     });
   }
 }
 
-// --- Save / Restore In-Progress Journey (skipped when FIXED_SEED) ---
+// --- Save / Restore Progress (skipped when FIXED_SEED) ---
 function saveProgress() {
   if (FIXED_SEED || state !== 'playing') return;
   saved.set('state', {
@@ -2183,8 +1701,7 @@ function saveProgress() {
       x: player.x, z: player.z, facing: player.facing,
       stamina: player.stamina, wood: player.wood,
       campsPitched: player.campsPitched, onsenSoaks: player.onsenSoaks,
-      peakAlt: player.peakAlt, foraged: player.foraged,
-      onsenBuff: player.onsenBuff,
+      peakAlt: player.peakAlt, foraged: player.foraged, onsenBuff: player.onsenBuff,
     },
     stamped: shrines.map(s => s.stamped),
     soaked: onsens.map(o => o.soaked),
@@ -2200,7 +1717,7 @@ function tryRestoreProgress() {
   worldSeed = st.worldSeed;
   generateIsland(worldSeed);
   score = st.score ?? 0;
-  timeOfDay = st.timeOfDay ?? 0.24;
+  timeOfDay = st.timeOfDay ?? 0.26;
   dayCount = st.dayCount ?? 1;
   Object.assign(player, {
     x: st.player.x, z: st.player.z, y: sampleHeight(st.player.x, st.player.z),
@@ -2210,73 +1727,57 @@ function tryRestoreProgress() {
     foraged: st.player.foraged ?? 0, onsenBuff: st.player.onsenBuff ?? 0,
     camping: false, targetX: null, targetZ: null,
   });
-  (st.stamped ?? []).forEach((v, i) => { if (shrines[i] && v) markShrineVisual(shrines[i]); });
+  (st.stamped ?? []).forEach((v, i) => { if (shrines[i] && v) { shrines[i].stamped = true; if (shrines[i].beacon) shrines[i].beacon.visible = false; } });
   (st.soaked ?? []).forEach((v, i) => { if (onsens[i]) onsens[i].soaked = !!v; });
   (st.visitedVillages ?? []).forEach((v, i) => { if (villages[i]) villages[i].visited = !!v; });
-  (st.takenPickups ?? []).forEach((v, i) => {
-    if (pickups[i] && v) { pickups[i].taken = true; pickups[i].mesh.visible = false; }
-  });
+  (st.takenPickups ?? []).forEach((v, i) => { if (pickups[i] && v) { pickups[i].taken = true; pickups[i].mesh.visible = false; } });
   return true;
 }
 
-function markShrineVisual(s) {
-  s.stamped = true;
-  if (s.beacon) s.beacon.visible = false;
-}
-
-// --- Nearest Interactive Feature Check ---
 function findNearestInteraction() {
-  if (player.camping) {
-    return { type: 'packup', label: 'Pack Up Camp & Hit the Trail' };
-  }
+  if (player.camping) return { type: 'packup', label: 'Pack Up Camp (△ *) & Hit the Trail' };
   for (const s of shrines) {
-    if (!s.stamped && Math.hypot(s.x - player.x, s.z - player.z) < 4.8) {
-      return { type: 'shrine', obj: s, label: `Ring Bell & Stamp ${s.name} (${s.ja})` };
+    if (!s.stamped && Math.hypot(s.x - player.x, s.z - player.z) < 4.2) {
+      return { type: 'shrine', obj: s, label: `Stamp ${s.name} (${s.ja})` };
     }
   }
   for (const o of onsens) {
-    if (Math.hypot(o.x - player.x, o.z - player.z) < 4.8) {
-      return { type: 'onsen', obj: o, label: `Soak in ${o.name} (${o.ja})` };
+    if (Math.hypot(o.x - player.x, o.z - player.z) < 4.0) {
+      return { type: 'onsen', obj: o, label: `Soak in ◎ ${o.name} (${o.ja})` };
     }
   }
   for (const v of villages) {
-    if (Math.hypot(v.x - player.x, v.z - player.z) < 5.4) {
-      return { type: 'village', obj: v, label: `Sip Matcha & Restock at ${v.name}` };
+    if (Math.hypot(v.x - player.x, v.z - player.z) < 4.8) {
+      return { type: 'village', obj: v, label: `Rest & Restock at ⌂ ${v.name}` };
     }
   }
   const b = sampleBiome(player.x, player.z);
   if (b !== BIOME.RIVER && b !== BIOME.BRIDGE && b !== BIOME.OCEAN) {
-    if (player.wood > 0) {
-      return { type: 'camp', label: `Pitch Camp & Light Fire (${player.wood} firewood)` };
-    }
-    return { type: 'rest', label: 'Catch Your Breath (+25 Stamina)' };
+    if (player.wood > 0) return { type: 'camp', label: `Pitch Camp △ * (${player.wood} firewood)` };
+    return { type: 'rest', label: 'Take a Moment to Rest (+25 Stamina)' };
   }
   return null;
 }
 
-// --- Scenic Camp Evaluator ---
 function evaluateCampSpot() {
   const b = sampleBiome(player.x, player.z);
   const isNight = timeOfDay > 0.66 || timeOfDay < 0.2;
   let title = 'Peaceful Trailside Camp', bonus = 90;
-  if (b === BIOME.SAKURA) { title = 'Camp Beneath the Sakura'; bonus = 160; }
-  else if (b === BIOME.BAMBOO) { title = 'Whispering Bamboo Camp'; bonus = 150; }
-  else if (b === BIOME.AUTUMN) { title = 'Crimson Maple Camp'; bonus = 165; }
-  else if (b === BIOME.SNOW || player.y > 11) { title = 'Alpine Cloud Overlook'; bonus = 200; }
-  else if (onsens.some(o => Math.hypot(o.x - player.x, o.z - player.z) < 12)) { title = 'Hot Spring Valley Camp'; bonus = 170; }
-  else if (b === BIOME.PADDY) { title = 'Firefly Paddy Camp'; bonus = 145; }
+  if (b === BIOME.SAKURA) { title = 'Camp Beneath the Sakura (桜)'; bonus = 160; }
+  else if (b === BIOME.BAMBOO) { title = 'Whispering Bamboo Camp (竹林)'; bonus = 150; }
+  else if (b === BIOME.AUTUMN) { title = 'Crimson Maple Camp (紅葉)'; bonus = 165; }
+  else if (b === BIOME.SNOW || sampleElev(player.x, player.z) >= 7) { title = 'Alpine Cloud Overlook (雪嶺)'; bonus = 200; }
+  else if (onsens.some(o => Math.hypot(o.x - player.x, o.z - player.z) < 10)) { title = 'Hot Spring Valley Camp (温泉)'; bonus = 170; }
+  else if (b === BIOME.PADDY) { title = 'Firefly Paddy Camp (水田)'; bonus = 145; }
   if (isNight) { title += ' Under the Stars'; bonus += 60; }
   return { title, bonus };
 }
 
-// --- Resize & Camera ---
 function resized() {
   if (composer) composer.setSize(innerWidth, innerHeight);
   if (bloomPass) bloomPass.resolution.set(innerWidth, innerHeight);
 }
 
-// --- Reset / Start Round ---
-let _firstLoad = true;
 function reset() {
   visitedCells = new Uint8Array(24 * 24);
   burstParticles = [];
@@ -2284,22 +1785,19 @@ function reset() {
   waypointMesh.visible = false;
   scenicCam = false;
 
-  // On very first boot (not FIXED_SEED), restore saved journey if present
   if (_firstLoad) {
     _firstLoad = false;
     if (tryRestoreProgress()) {
       hasSavedRun = true;
       $('btn-start').textContent = 'Continue Journey';
       $('btn-fresh').hidden = false;
-      syncHUD();
-      snapCamera();
+      setLog('Welcome back to your Japanese trail!');
+      syncHUD(); snapCamera();
       return;
     }
   } else if (hasSavedRun && !FIXED_SEED && saved.get('state', null)) {
-    // Continuing restored journey when pressing Space from title
     hasSavedRun = false;
-    syncHUD();
-    snapCamera();
+    syncHUD(); snapCamera();
     return;
   }
 
@@ -2310,24 +1808,21 @@ function reset() {
   worldSeed = FIXED_SEED ? Number(launchParam('seed')) >>> 0 : Math.floor(random() * 1e9);
   generateIsland(worldSeed);
 
-  score = 0;
-  timeOfDay = 0.24;
-  dayCount = 1;
+  score = 0; timeOfDay = 0.26; dayCount = 1;
   Object.assign(player, {
     vx: 0, vz: 0, stamina: MAX_STAMINA, wood: MAX_WOOD,
     camping: false, campTimer: 0, campBrewed: false,
     onsenBuff: 0, stridePhase: 0, stepDistAccum: 0,
-    celebrateTimer: 0, breathTimer: 0, targetX: null, targetZ: null,
+    celebrateTimer: 0, targetX: null, targetZ: null,
     campsPitched: 0, onsenSoaks: 0, foraged: 0, exploredCount: 0,
   });
-
-  syncHUD();
-  snapCamera();
+  setLog('Welcome to Japan Terrain Explorer! Guide @ with WASD, Arrows, or HJKL.');
+  syncHUD(); snapCamera();
 }
 
 function snapCamera() {
-  camTarget.set(player.x, player.y + 1.4, player.z);
-  camPos.set(player.x, player.y + 15.5, player.z + 18.5);
+  camTarget.set(player.x, player.y + 1.0, player.z);
+  camPos.set(player.x, player.y + 15.5, player.z + 16.5);
   camera.position.copy(camPos);
   camera.lookAt(camTarget);
 }
@@ -2335,9 +1830,7 @@ function snapCamera() {
 function syncHUD() {
   const stampedCount = shrines.filter(s => s.stamped).length;
   $('stamp-label').textContent = `${stampedCount}/5 Shrines`;
-  document.querySelectorAll('.stamp-slot').forEach((el, idx) => {
-    el.classList.toggle('got', !!shrines[idx]?.stamped);
-  });
+  document.querySelectorAll('.stamp-slot').forEach((el, idx) => el.classList.toggle('got', !!shrines[idx]?.stamped));
 
   const pct = THREE.MathUtils.clamp(player.stamina, 0, MAX_STAMINA);
   const fill = $('stamina-fill');
@@ -2349,12 +1842,11 @@ function syncHUD() {
 
   const b = sampleBiome(player.x, player.z);
   const info = BIOME_INFO[b] ?? BIOME_INFO[3];
+  $('biome-glyph').textContent = info.sym === '⛩' ? '鳥' : info.sym;
   $('biome-name').textContent = `${info.en} · ${info.ja}`;
-  const alt = Math.max(0, Math.round(player.y * 100));
-  $('biome-alt').textContent = `${alt}m`;
+  $('biome-alt').textContent = `${sampleElev(player.x, player.z) * 100}m`;
   $('buff-badge').classList.toggle('show', player.onsenBuff > 0);
 
-  // Time of day label
   let phase = 'Morning', dotCol = 'var(--yellow)';
   if (timeOfDay >= 0.34 && timeOfDay < 0.62) { phase = 'Afternoon'; dotCol = 'var(--yellow)'; }
   else if (timeOfDay >= 0.62 && timeOfDay < 0.78) { phase = 'Golden Sunset'; dotCol = 'var(--orange)'; }
@@ -2364,10 +1856,9 @@ function syncHUD() {
   $('time-dot').style.background = dotCol;
   $('time-dot').style.boxShadow = `0 0 8px ${dotCol}`;
 
-  // Context prompt
   const inter = state === 'playing' ? findNearestInteraction() : null;
   const prompt = $('prompt-pill');
-  if (inter && (inter.type !== 'camp' || player.stamina < 65 || timeOfDay > 0.68 || timeOfDay < 0.18 || player.camping)) {
+  if (inter && (inter.type !== 'camp' || player.stamina < 68 || timeOfDay > 0.68 || timeOfDay < 0.18 || player.camping)) {
     prompt.innerHTML = `<span class="k">[SPACE]</span> ${inter.label}`;
     prompt.classList.add('show');
   } else {
@@ -2375,77 +1866,59 @@ function syncHUD() {
   }
 }
 
-// --- Fixed-Step Simulation Update ---
+// --- Fixed-Step Simulation ---
 function update(dt) {
-  // Toggle scenic camera angle
   if (wasPressed('view')) {
     scenicCam = !scenicCam;
     sound(scenicCam ? 520 : 420, 0.08, 'sine', scenicCam ? 680 : 340, 0.07);
   }
 
-  // Click-to-hike on terrain
-  if (wasClicked(0) && terrainMesh) {
-    const hit = pick([terrainMesh]);
-    if (hit && hit.point.y > 0.18) {
-      player.targetX = THREE.MathUtils.clamp(hit.point.x, -HALF_WORLD + 4, HALF_WORLD - 4);
-      player.targetZ = THREE.MathUtils.clamp(hit.point.z, -HALF_WORLD + 4, HALF_WORLD - 4);
-      waypointMesh.position.set(player.targetX, sampleHeight(player.targetX, player.targetZ) + 0.12, player.targetZ);
+  if (wasClicked(0) && pickPlaneMesh) {
+    const hit = pick([pickPlaneMesh]);
+    if (hit && sampleElev(hit.point.x, hit.point.z) > 0) {
+      player.targetX = THREE.MathUtils.clamp(hit.point.x, -HALF_WORLD + 3, HALF_WORLD - 3);
+      player.targetZ = THREE.MathUtils.clamp(hit.point.z, -HALF_WORLD + 3, HALF_WORLD - 3);
+      waypointMesh.position.set(player.targetX, sampleHeight(player.targetX, player.targetZ) + 0.14, player.targetZ);
       waypointMesh.visible = true;
       if (player.camping) packUpCamp();
     }
   }
 
-  // Read directional hiking input
   let ix = (isHeld('right') ? 1 : 0) - (isHeld('left') ? 1 : 0);
   let iz = (isHeld('down') ? 1 : 0) - (isHeld('up') ? 1 : 0);
   if (ix !== 0 || iz !== 0) {
-    player.targetX = null; player.targetZ = null;
-    waypointMesh.visible = false;
+    player.targetX = null; player.targetZ = null; waypointMesh.visible = false;
   } else if (player.targetX !== null) {
     const dx = player.targetX - player.x, dz = player.targetZ - player.z;
     const d = Math.hypot(dx, dz);
-    if (d < 0.9) {
-      player.targetX = null; player.targetZ = null; waypointMesh.visible = false;
-    } else {
-      ix = dx / d; iz = dz / d;
-    }
+    if (d < 0.8) { player.targetX = null; player.targetZ = null; waypointMesh.visible = false; }
+    else { ix = dx / d; iz = dz / d; }
   }
 
-  // Space / Enter Context Action
   if (wasPressed('action')) {
     const inter = findNearestInteraction();
     if (inter) {
-      if (inter.type === 'packup') {
-        packUpCamp();
-      } else if (inter.type === 'shrine') {
-        collectShrine(inter.obj);
-      } else if (inter.type === 'onsen') {
-        soakOnsen(inter.obj);
-      } else if (inter.type === 'village') {
-        visitVillage(inter.obj);
-      } else if (inter.type === 'camp') {
-        pitchCamp();
-      } else if (inter.type === 'rest') {
+      if (inter.type === 'packup') packUpCamp();
+      else if (inter.type === 'shrine') collectShrine(inter.obj);
+      else if (inter.type === 'onsen') soakOnsen(inter.obj);
+      else if (inter.type === 'village') visitVillage(inter.obj);
+      else if (inter.type === 'camp') pitchCamp();
+      else if (inter.type === 'rest') {
         player.stamina = Math.min(MAX_STAMINA, player.stamina + 25);
         playKoto(PENTA[2], 0.5, 0.08);
-        showToast('Caught your breath by the trail', '+25 Stamina · Forage firewood or visit a village to pitch camp', 2.8);
+        setLog(`You take a moment to rest... Stamina +25 (${Math.ceil(player.stamina)}/${MAX_STAMINA})`);
       }
     }
   }
 
-  // Day/Night clock (gently advances faster toward golden dawn while camping at night!)
   let clockRate = 1 / DAY_DURATION;
-  if (player.camping && (timeOfDay > 0.72 || timeOfDay < 0.2)) {
-    clockRate = 1 / 14; // Cozy overnight sleep to sunrise!
-  }
+  if (player.camping && (timeOfDay > 0.72 || timeOfDay < 0.2)) clockRate = 1 / 14;
   timeOfDay += dt * clockRate;
   if (timeOfDay >= 1) { timeOfDay -= 1; dayCount++; }
 
-  // Timers
   if (player.onsenBuff > 0) player.onsenBuff = Math.max(0, player.onsenBuff - dt);
   if (player.celebrateTimer > 0) player.celebrateTimer = Math.max(0, player.celebrateTimer - dt);
 
-  // Camping State
   if (player.camping) {
     if (Math.hypot(ix, iz) > 0.2 && player.campTimer > 0.45) {
       packUpCamp();
@@ -2454,14 +1927,15 @@ function update(dt) {
       player.stamina = Math.min(MAX_STAMINA, player.stamina + dt * 42);
       campfireCrackleTimer -= dt;
       if (campfireCrackleTimer <= 0) {
-        campfireCrackleTimer = 0.22 + random() * 0.48;
-        noise(0.03, 0.035, 1800 + random() * 1400);
+        campfireCrackleTimer = 0.24 + random() * 0.45;
+        noise(0.03, 0.035, 1800 + random() * 1200);
       }
-      if (!player.campBrewed && player.campTimer >= 2.0) {
+      if (!player.campBrewed && player.campTimer >= 1.8) {
         player.campBrewed = true;
         playKoto(PENTA[5], 0.75, 0.1);
         playKoto(PENTA[7], 0.85, 0.09, 0.14);
-        emitBurst(player.campX + 1.2, player.campY + 1.1, player.campZ + 0.75, COLORS.ember, 16, 3.2);
+        emitBurst(player.campX + 1.05, player.campY + 1.0, player.campZ + 0.45, COLORS.emberGlyph, 16, 3.2);
+        setLog('Hot tea brewed over the crackling * campfire. Stamina fully restored!');
       }
       saveCooldown -= dt;
       if (saveCooldown <= 0) { saveCooldown = 4; saveProgress(); }
@@ -2469,7 +1943,6 @@ function update(dt) {
     }
   }
 
-  // Hiking Physics (authentic elevation & biome speed + stamina cost!)
   const inputMag = Math.hypot(ix, iz);
   const curBiome = sampleBiome(player.x, player.z);
   const bInfo = BIOME_INFO[curBiome] ?? BIOME_INFO[3];
@@ -2477,48 +1950,40 @@ function update(dt) {
   if (inputMag > 0.01) {
     const dirX = ix / inputMag, dirZ = iz / inputMag;
     const sprinting = isHeld('sprint') && player.stamina > 8;
-    const baseSpeed = 8.4 * bInfo.speed * (sprinting ? 1.38 : 1.0);
+    const baseSpeed = 7.8 * bInfo.speed * (sprinting ? 1.38 : 1.0);
 
-    // Probe ahead for slope & shoreline collision
-    const probeDist = 0.75;
-    const nextX = THREE.MathUtils.clamp(player.x + dirX * probeDist, -HALF_WORLD + 3, HALF_WORLD - 3);
-    const nextZ = THREE.MathUtils.clamp(player.z + dirZ * probeDist, -HALF_WORLD + 3, HALF_WORLD - 3);
-    const nextH = sampleHeight(nextX, nextZ);
+    const probeDist = 0.8;
+    const nextX = THREE.MathUtils.clamp(player.x + dirX * probeDist, -HALF_WORLD + 2.5, HALF_WORLD - 2.5);
+    const nextZ = THREE.MathUtils.clamp(player.z + dirZ * probeDist, -HALF_WORLD + 2.5, HALF_WORLD - 2.5);
+    const nextE = sampleElev(nextX, nextZ);
 
-    if (nextH > 0.18 || sampleBiome(nextX, nextZ) === BIOME.BRIDGE) {
+    if (nextE > 0 || sampleBiome(nextX, nextZ) === BIOME.BRIDGE) {
+      const nextH = sampleHeight(nextX, nextZ);
       const slope = (nextH - player.y) / probeDist;
-      // Uphill slows you; downhill lets you bound briskly!
-      const slopeSpeedMult = slope > 0
-        ? Math.max(0.46, 1.0 - slope * 0.55)
-        : Math.min(1.34, 1.0 - slope * 0.32);
+      const slopeSpeedMult = slope > 0 ? Math.max(0.46, 1.0 - slope * 0.55) : Math.min(1.34, 1.0 - slope * 0.34);
 
-      const moveSpeed = baseSpeed * slopeSpeedMult;
-      player.vx = THREE.MathUtils.damp(player.vx, dirX * moveSpeed, 11, dt);
-      player.vz = THREE.MathUtils.damp(player.vz, dirZ * moveSpeed, 11, dt);
+      player.vx = THREE.MathUtils.damp(player.vx, dirX * baseSpeed * slopeSpeedMult, 12, dt);
+      player.vz = THREE.MathUtils.damp(player.vz, dirZ * baseSpeed * slopeSpeedMult, 12, dt);
 
-      const nx = THREE.MathUtils.clamp(player.x + player.vx * dt, -HALF_WORLD + 3, HALF_WORLD - 3);
-      const nz = THREE.MathUtils.clamp(player.z + player.vz * dt, -HALF_WORLD + 3, HALF_WORLD - 3);
-      const nh = sampleHeight(nx, nz);
+      const nx = THREE.MathUtils.clamp(player.x + player.vx * dt, -HALF_WORLD + 2.5, HALF_WORLD - 2.5);
+      const nz = THREE.MathUtils.clamp(player.z + player.vz * dt, -HALF_WORLD + 2.5, HALF_WORLD - 2.5);
 
-      if (nh > 0.16 || sampleBiome(nx, nz) === BIOME.BRIDGE) {
+      if (sampleElev(nx, nz) > 0 || sampleBiome(nx, nz) === BIOME.BRIDGE) {
+        const nh = sampleHeight(nx, nz);
         const distMoved = Math.hypot(nx - player.x, nz - player.z);
         const dh = nh - player.y;
-        player.x = nx; player.z = nz; player.y = Math.max(0.18, nh);
+        player.x = nx; player.z = nz; player.y = nh;
 
-        // Authentic elevation-aware stamina drain!
+        // Authentic elevation-aware hiking physics (matching src/movement.rs!)
         const actualSlope = distMoved > 0.0001 ? dh / distMoved : 0;
-        const elevMult = actualSlope > 0.03
-          ? 1.0 + Math.min(4.8, actualSlope * 5.2)
-          : actualSlope < -0.03 ? 0.34 : 1.0;
+        const elevMult = actualSlope > 0.03 ? 1.0 + Math.min(4.8, actualSlope * 5.2) : actualSlope < -0.03 ? 0.35 : 1.0;
         const buffMult = player.onsenBuff > 0 ? 0.45 : 1.0;
         const sprintMult = sprinting ? 1.85 : 1.0;
-        const drain = distMoved * 0.72 * bInfo.cost * elevMult * buffMult * sprintMult;
-        player.stamina = Math.max(0, player.stamina - drain);
+        player.stamina = Math.max(0, player.stamina - distMoved * 0.72 * bInfo.cost * elevMult * buffMult * sprintMult);
 
-        // Track altitude record & exploration discovery joy!
-        const altMeters = Math.round(player.y * 100);
+        const altMeters = sampleElev(player.x, player.z) * 100;
         if (altMeters > player.peakAlt) {
-          score += (altMeters - player.peakAlt) * 0.15;
+          score += (altMeters - player.peakAlt) * 0.2;
           player.peakAlt = altMeters;
         }
         const ex = THREE.MathUtils.clamp(Math.floor(((player.x + HALF_WORLD) / WORLD_SIZE) * 24), 0, 23);
@@ -2529,29 +1994,29 @@ function update(dt) {
           score += 12;
         }
 
-        // Footstep rhythm & stride phase
         player.stepDistAccum += distMoved;
-        player.stridePhase += distMoved * 2.15;
+        player.stridePhase += distMoved * 2.2;
         if (player.stepDistAccum >= 1.55) {
           player.stepDistAccum = 0;
-          playFootstep(curBiome, actualSlope > 0.12);
+          playFootstep(curBiome, actualSlope > 0.1);
         }
 
-        // Biome entry toast
-        if (curBiome !== player.lastBiome) {
-          player.lastBiome = curBiome;
-          if ([BIOME.SAKURA, BIOME.BAMBOO, BIOME.AUTUMN, BIOME.SNOW, BIOME.PADDY].includes(curBiome)) {
-            showToast(`${bInfo.en} · ${bInfo.ja}`, `Elevation ${altMeters}m`, 2.4);
-          }
+        const newBiome = sampleBiome(player.x, player.z);
+        if (newBiome !== player.lastBiome) {
+          player.lastBiome = newBiome;
+          const ni = BIOME_INFO[newBiome] ?? BIOME_INFO[3];
+          if (newBiome === BIOME.ONSEN) setLog('The hot spring (◎) soothes your weary body...');
+          else if (newBiome === BIOME.TORII) setLog('You pass beneath the sacred torii gate.');
+          else if (newBiome === BIOME.VILLAGE) setLog('The village (⌂) welcomes you with warmth.');
+          else setLog(`Moved to ${ni.en} (${ni.ja}) - Elevation: ${altMeters}m`);
         }
       }
     } else {
-      // Gentle shore boundary
-      player.vx *= 0.4; player.vz *= 0.4;
+      setLog('The sea (▓) stretches endlessly before you...');
+      player.vx *= 0.35; player.vz *= 0.35;
       player.targetX = null; player.targetZ = null; waypointMesh.visible = false;
     }
 
-    // Smooth facing angle
     const targetAng = Math.atan2(dirX, dirZ);
     let diff = targetAng - player.facing;
     while (diff > Math.PI) diff -= Math.PI * 2;
@@ -2560,30 +2025,28 @@ function update(dt) {
   } else {
     player.vx = THREE.MathUtils.damp(player.vx, 0, 12, dt);
     player.vz = THREE.MathUtils.damp(player.vz, 0, 12, dt);
-    // Standing still gently catches a trickle of breath on flat low ground
-    if (player.y < 8 && player.stamina > 0 && player.stamina < MAX_STAMINA) {
+    if (sampleElev(player.x, player.z) < 5 && player.stamina > 0 && player.stamina < MAX_STAMINA) {
       player.stamina = Math.min(MAX_STAMINA, player.stamina + dt * 0.85);
     }
   }
 
-  // Auto-forage Firewood & Trail Bundles on touch
+  // Forage glowing '+' firewood bundles
   for (const p of pickups) {
-    if (!p.taken && Math.hypot(p.x - player.x, p.z - player.z) < 1.95) {
-      p.taken = true;
-      p.mesh.visible = false;
+    if (!p.taken && Math.hypot(p.x - player.x, p.z - player.z) < 1.85) {
+      p.taken = true; p.mesh.visible = false;
       player.wood = Math.min(MAX_WOOD + 3, player.wood + 1);
       player.stamina = Math.min(MAX_STAMINA, player.stamina + 14);
       player.foraged++;
       score += 45;
-      playKoto(PENTA[4], 0.45, 0.09);
-      playKoto(PENTA[6], 0.55, 0.08, 0.08);
-      emitBurst(p.x, p.y + 0.5, p.z, COLORS.ember, 16, 4.0);
-      showToast('Foraged Cedar Firewood & Mountain Chestnuts', '+1 Camp Firewood · +14 Stamina · +45 Joy', 2.8);
+      playKoto(PENTA[4], 0.45, 0.09); playKoto(PENTA[6], 0.55, 0.08, 0.08);
+      emitBurst(p.x, p.y + 0.6, p.z, COLORS.emberGlyph, 16, 4.0);
+      setLog('Foraged cedar firewood (+) & mountain chestnuts! (+1 Camp, +14 Stamina)');
+      showToast('Foraged Trail Firewood (+)', '+1 Camp Firewood · +14 Stamina · +45 Joy', 2.6);
       saveProgress();
     }
   }
 
-  // Exhaustion Check (Loss condition if player recklessly drains stamina to 0)
+  // Exhaustion Check
   if (player.stamina <= 0.01) {
     shake = 0.4;
     noise(0.35, 0.2, 480);
@@ -2595,37 +2058,32 @@ function update(dt) {
     $('stat-peak').textContent = `${player.peakAlt}m`;
     return endRound(false, {
       title: 'TRAIL EXHAUSTED',
-      detail: `Rest & camp before steep alpine climbs! You stamped ${stamps}/5 shrines and earned ${formatScore(score)} Joy.`,
+      detail: `You are too exhausted to continue... Rest or pitch camp (△ *) before steep climbs! Stamped ${stamps}/5 shrines · ${formatScore(score)} Joy.`,
     });
   }
 
-  // Periodic background save
   saveCooldown -= dt;
   if (saveCooldown <= 0) { saveCooldown = 5; saveProgress(); }
 }
 
 function pitchCamp() {
   player.camping = true;
-  player.campTimer = 0;
-  player.campBrewed = false;
+  player.campTimer = 0; player.campBrewed = false;
   player.wood = Math.max(0, player.wood - 1);
   player.campsPitched++;
-  player.targetX = null; player.targetZ = null;
-  waypointMesh.visible = false;
+  player.targetX = null; player.targetZ = null; waypointMesh.visible = false;
 
-  player.campX = player.x;
-  player.campZ = player.z;
-  player.campY = player.y;
+  player.campX = player.x; player.campZ = player.z; player.campY = player.y;
   campGroup.position.set(player.campX, player.campY, player.campZ);
-  campGroup.rotation.y = player.facing;
   campGroup.scale.set(0.01, 0.01, 0.01);
   campGroup.visible = true;
 
-  const evalRes = evaluateCampSpot();
-  score += evalRes.bonus;
+  const ev = evaluateCampSpot();
+  score += ev.bonus;
   playCampPitchSound();
-  emitBurst(player.campX + 1.0, player.campY + 0.6, player.campZ + 0.5, COLORS.flame, 22, 4.2);
-  showToast(evalRes.title, `Kettle warming by the fire · +${evalRes.bonus} Joy`, 4.2);
+  emitBurst(player.campX + 1.05, player.campY + 0.7, player.campZ + 0.45, COLORS.flameGlyph, 22, 4.2);
+  setLog(`Pitched camp (△ *) — ${ev.title}! (+${ev.bonus} Joy)`);
+  showToast(ev.title, `Kettle warming over * campfire · +${ev.bonus} Joy`, 4.0);
   saveProgress();
 }
 
@@ -2634,6 +2092,7 @@ function packUpCamp() {
   campGroup.visible = false;
   noise(0.1, 0.08, 1200);
   sound(392, 0.09, 'triangle', 523, 0.06);
+  setLog('Packed up camp and stepped back onto the trail.');
   saveProgress();
 }
 
@@ -2641,49 +2100,46 @@ function soakOnsen(o) {
   player.stamina = MAX_STAMINA;
   player.onsenBuff = 28;
   player.onsenSoaks++;
-  const firstBonus = o.soaked ? 40 : 180;
-  o.soaked = true;
-  score += firstBonus;
+  const reward = o.soaked ? 40 : 180;
+  o.soaked = true; score += reward;
   playOnsenSound();
-  emitBurst(o.x, o.y + 0.8, o.z, COLORS.onsenPool, 26, 4.8);
-  showToast(`Soaking in ${o.name} (${o.ja})`, `Full Stamina · 28s Onsen Warmth · +${firstBonus} Joy`, 3.8);
+  emitBurst(o.x, o.y + 0.8, o.z, COLORS.onsenGlyph, 26, 4.6);
+  setLog(`You soak in ◎ ${o.name}... Stamina restored to 100/100!`);
+  showToast(`Soaking in ◎ ${o.name} (${o.ja})`, `Full Stamina · 28s Onsen Warmth · +${reward} Joy`, 3.8);
   saveProgress();
 }
 
 function visitVillage(v) {
   player.stamina = MAX_STAMINA;
   player.wood = Math.max(player.wood, MAX_WOOD);
-  const firstBonus = v.visited ? 35 : 140;
-  v.visited = true;
-  score += firstBonus;
-  playKoto(PENTA[1], 0.55, 0.09);
-  playKoto(PENTA[3], 0.65, 0.09, 0.1);
-  playKoto(PENTA[5], 0.75, 0.09, 0.2);
-  emitBurst(v.x, v.y + 1.2, v.z + 1.6, COLORS.ember, 20, 4.2);
-  // Point the hiker toward the nearest unvisited shrine
-  const nextS = shrines.filter(s => !s.stamped).sort((a, b) =>
-    Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z))[0];
-  const hint = nextS ? `Locals point toward ${nextS.name}` : 'All shrines stamped!';
-  showToast(`Warm Matcha at ${v.name} (${v.ja})`, `Firewood restocked to ${player.wood} · ${hint} · +${firstBonus} Joy`, 4.2);
+  const reward = v.visited ? 35 : 140;
+  v.visited = true; score += reward;
+  playKoto(PENTA[1], 0.55, 0.09); playKoto(PENTA[3], 0.65, 0.09, 0.1); playKoto(PENTA[5], 0.75, 0.09, 0.2);
+  emitBurst(v.x, v.y + 1.0, v.z, COLORS.villageGlyph, 20, 4.0);
+  const nextS = shrines.filter(s => !s.stamped).sort((a, b) => Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z))[0];
+  const hint = nextS ? `Villagers point toward ${nextS.name}` : 'All shrines stamped!';
+  setLog(`You rest at ⌂ ${v.name}. Firewood restocked to ${player.wood}.`);
+  showToast(`Warm Matcha at ⌂ ${v.name} (${v.ja})`, `${hint} · +${reward} Joy`, 4.0);
   saveProgress();
 }
 
 function collectShrine(s) {
-  markShrineVisual(s);
+  s.stamped = true;
+  if (s.beacon) s.beacon.visible = false;
   player.stamina = Math.min(MAX_STAMINA, player.stamina + 35);
   player.celebrateTimer = 1.6;
   const reward = s.isSummit ? 600 : 300;
   score += reward;
   shake = 0.22;
   playShrineBell();
-  emitBurst(s.x, s.y + 2.8, s.z, COLORS.sakura, 38, 6.8);
-  emitBurst(s.x, s.y + 2.8, s.z, COLORS.ember, 24, 5.4);
+  emitBurst(s.x, s.y + 2.2, s.z, COLORS.sakuraGlyph, 36, 6.5);
+  emitBurst(s.x, s.y + 2.2, s.z, COLORS.emberGlyph, 22, 5.2);
 
   const count = shrines.filter(x => x.stamped).length;
-  showToast(`Goshuin Stamp Collected: ${s.name} (${s.ja})`, `${count}/5 Sacred Shrines · +${reward} Joy`, 4.4);
+  setLog(`Collected Goshuin Stamp at ${s.name} (${s.ja})! (${count}/5)`);
+  showToast(`Goshuin Stamp: ${s.name} (${s.ja})`, `${count}/5 Sacred Shrines · +${reward} Joy`, 4.2);
 
   if (count >= shrines.length) {
-    // Victory bonus for remaining provisions & stamina!
     const finishBonus = Math.round(player.stamina * 2 + player.wood * 40);
     score += finishBonus;
     if (!FIXED_SEED) saved.remove('state');
@@ -2697,181 +2153,162 @@ function collectShrine(s) {
           detail: `All 5 sacred shrines stamped across Japan! +${finishBonus} trail-finish Joy · Total ${formatScore(score)}.`,
         });
       }
-    }, 1150);
+    }, 1100);
   } else {
     saveProgress();
   }
 }
 
-// --- Frame-Rate Smooth Visuals, Lighting, Particles & Camera ---
+// --- Frame-Rate Smooth Visuals, Real-Time Shimmering Water, Sway & Camera ---
 const _skyCur = new THREE.Color();
+const _shimmerC = new THREE.Color();
+let _shimmerAccum = 0;
+
 function draw(dt) {
   const t = performance.now() * 0.001;
 
-  // 1. Dynamic Japanese Sky, Sun Arc & Atmosphere (strictly from PALETTE)
+  // 1. Dynamic Japanese Sky & Lighting (strictly PALETTE)
   const sunAngle = (timeOfDay - 0.2) * Math.PI * 2;
   const sunElev = Math.sin(sunAngle);
   const dayFactor = THREE.MathUtils.clamp((sunElev + 0.25) / 0.85, 0, 1);
   const sunsetFactor = THREE.MathUtils.clamp(1.0 - Math.abs(timeOfDay - 0.70) / 0.13, 0, 1) +
                        THREE.MathUtils.clamp(1.0 - Math.abs(timeOfDay - 0.20) / 0.11, 0, 1);
 
-  if (dayFactor > 0.5) {
-    _skyCur.copy(COLORS.skyMorning).lerp(COLORS.skyDay, (dayFactor - 0.5) * 2);
-  } else {
-    _skyCur.copy(COLORS.skyNight).lerp(COLORS.skyMorning, dayFactor * 2);
-  }
-  _skyCur.lerp(COLORS.skySunset, Math.min(0.85, sunsetFactor * 0.75));
+  if (dayFactor > 0.5) _skyCur.copy(COLORS.skyMorning).lerp(COLORS.skyDay, (dayFactor - 0.5) * 2);
+  else _skyCur.copy(COLORS.skyNight).lerp(COLORS.skyMorning, dayFactor * 2);
+  _skyCur.lerp(COLORS.skySunset, Math.min(0.82, sunsetFactor * 0.72));
   scene.background.copy(_skyCur);
   scene.fog.color.copy(_skyCur);
-  scene.fog.density = _light ? 0.0066 : 0.0076;
 
-  // Move Sun with Player for Crisp High-Res Shadows Around Hiker
-  const sx = Math.cos(sunAngle) * 48;
-  const sy = Math.max(12, Math.sin(sunAngle) * 52 + 16);
-  const sz = 26;
-  sun.position.set(player.x + sx, player.y + sy, player.z + sz);
+  sun.position.set(player.x + Math.cos(sunAngle) * 42, player.y + Math.max(14, Math.sin(sunAngle) * 44 + 16), player.z + 24);
   sun.target.position.set(player.x, player.y, player.z);
   sun.target.updateMatrixWorld();
 
-  const sunWarm = col('#ffffff').lerp(COLORS.flame, Math.min(0.65, sunsetFactor * 0.7));
-  sun.color.copy(sunWarm);
-  sun.intensity = (_light ? 0.85 : 0.65) + dayFactor * (_light ? 0.65 : 1.05);
-  hemiLight.intensity = (_light ? 0.68 : 0.48) + dayFactor * 0.38;
+  sun.color.copy(col('#ffffff').lerp(COLORS.flameGlyph, Math.min(0.6, sunsetFactor * 0.65)));
+  sun.intensity = (_light ? 0.88 : 0.72) + dayFactor * (_light ? 0.55 : 0.95);
+  hemiLight.intensity = (_light ? 0.72 : 0.52) + dayFactor * 0.35;
 
-  // Nighttime lantern glow & firefly visibility
   const nightGlow = THREE.MathUtils.clamp(1.15 - dayFactor * 1.25, 0, 1);
-  hikerLanternLight.intensity = nightGlow * (_light ? 4 : 18);
-  hikerParts.lanternBulb.material.emissiveIntensity = 0.5 + nightGlow * 1.8;
+  playerLanternLight.intensity = (_light ? 2 : 8) + nightGlow * (_light ? 4 : 16);
 
-  // 2. Animate Hiker Pose (with exact rotated seat position when camping!)
-  let targetHX = player.x, targetHY = player.y, targetHZ = player.z, targetHRot = player.facing;
-  if (player.camping) {
-    const cy = campGroup.rotation.y;
-    const lx = 0.25, lz = 1.75; // Exact camp chair local coordinates
-    targetHX = player.campX + lx * Math.cos(cy) + lz * Math.sin(cy);
-    targetHZ = player.campZ - lx * Math.sin(cy) + lz * Math.cos(cy);
-    targetHY = player.campY + 0.22;
-    targetHRot = cy + Math.atan2(1.2 - 0.25, 0.75 - 1.75);
+  // 2. Real-time Shimmering Water Glyphs (faithful to Tile::render_color() in src/terrain.rs!)
+  _shimmerAccum += dt;
+  if (_shimmerAccum > 0.14 && state !== 'paused') {
+    _shimmerAccum = 0;
+    if (waterInst) {
+      for (let i = 0; i < waterTileIndices.length; i += 3) {
+        const idx = (i + Math.floor(t * 7)) % waterTileIndices.length;
+        const wave = Math.sin(t * 2.4 + idx * 0.37) * 0.08;
+        _shimmerC.copy(COLORS.oceanGlyph).offsetHSL(0, 0, wave);
+        waterInst.setColorAt(idx, _shimmerC);
+      }
+      if (waterInst.instanceColor) waterInst.instanceColor.needsUpdate = true;
+    }
+    if (riverInst) {
+      for (let i = 0; i < riverTileIndices.length; i++) {
+        const wave = Math.sin(t * 4.5 + i * 0.7) * 0.12;
+        _shimmerC.copy(COLORS.riverGlyph).offsetHSL(0, 0, wave);
+        riverInst.setColorAt(i, _shimmerC);
+      }
+      if (riverInst.instanceColor) riverInst.instanceColor.needsUpdate = true;
+    }
   }
-  hikerGroup.position.set(
-    THREE.MathUtils.damp(hikerGroup.position.x, targetHX, 18, dt),
-    THREE.MathUtils.damp(hikerGroup.position.y, targetHY, 18, dt),
-    THREE.MathUtils.damp(hikerGroup.position.z, targetHZ, 18, dt),
+
+  // 3. Animate Iconic '@' Player Glyph (stride bounce, tilt, cozy camp seat!)
+  const hx = player.camping ? player.campX + 0.05 : player.x;
+  const hz = player.camping ? player.campZ + 1.15 : player.z;
+  const hy = player.camping ? player.campY : player.y;
+  playerGroup.position.set(
+    THREE.MathUtils.damp(playerGroup.position.x, hx, 18, dt),
+    THREE.MathUtils.damp(playerGroup.position.y, hy, 18, dt),
+    THREE.MathUtils.damp(playerGroup.position.z, hz, 18, dt),
   );
-  hikerGroup.rotation.y = targetHRot;
+  const speedH = Math.hypot(player.vx, player.vz);
+  const walkAmt = Math.min(1, speedH / 6.0);
+  const bob = player.camping ? Math.sin(t * 2.4) * 0.04 : Math.abs(Math.sin(player.stridePhase)) * 0.24 * walkAmt;
+  const celeb = player.celebrateTimer > 0 ? Math.abs(Math.sin(player.celebrateTimer * 12)) * 0.6 : 0;
+  playerParts.body.position.y = bob + celeb;
+  playerParts.body.rotation.x = -0.26;
+  playerParts.body.rotation.z = player.camping ? 0 : Math.sin(player.stridePhase) * 0.1 * walkAmt;
 
-  // Point subtle foot compass arrow toward nearest unvisited shrine
-  const nearestShrine = shrines.filter(s => !s.stamped).sort((a, b) =>
-    Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z))[0];
-  hikerParts.compass.visible = !player.camping && !!nearestShrine && state === 'playing';
-  if (hikerParts.compass.visible) {
-    hikerParts.compass.rotation.y = Math.atan2(nearestShrine.x - player.x, nearestShrine.z - player.z) - hikerGroup.rotation.y;
+  const nearestShrine = shrines.filter(s => !s.stamped).sort((a, b) => Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z))[0];
+  playerParts.compass.visible = !player.camping && !!nearestShrine && state === 'playing';
+  if (playerParts.compass.visible) {
+    playerParts.compass.rotation.y = Math.atan2(nearestShrine.x - player.x, nearestShrine.z - player.z);
   }
+  playerParts.aura.visible = player.onsenBuff > 0;
+  if (player.onsenBuff > 0) playerParts.aura.rotation.z = t * 1.4;
 
-  const speedHoriz = Math.hypot(player.vx, player.vz);
-  const walkAmt = Math.min(1, speedHoriz / 6.5);
-  if (player.camping) {
-    // Cozy seated pose on camp chair warming hands toward the crackling fire!
-    hikerParts.body.position.y = THREE.MathUtils.damp(hikerParts.body.position.y, -0.18, 10, dt);
-    hikerParts.body.rotation.x = THREE.MathUtils.damp(hikerParts.body.rotation.x, 0.1, 10, dt);
-    hikerParts.legL.rotation.x = THREE.MathUtils.damp(hikerParts.legL.rotation.x, -1.25, 10, dt);
-    hikerParts.legR.rotation.x = THREE.MathUtils.damp(hikerParts.legR.rotation.x, -1.25, 10, dt);
-    hikerParts.armL.rotation.x = THREE.MathUtils.damp(hikerParts.armL.rotation.x, -0.82 + Math.sin(t * 3) * 0.08, 10, dt);
-    hikerParts.armR.rotation.x = THREE.MathUtils.damp(hikerParts.armR.rotation.x, -0.82 + Math.cos(t * 3) * 0.08, 10, dt);
-  } else {
-    const swing = Math.sin(player.stridePhase) * 0.62 * walkAmt;
-    const bob = Math.abs(Math.cos(player.stridePhase)) * 0.14 * walkAmt;
-    const celebrate = player.celebrateTimer > 0 ? Math.sin(player.celebrateTimer * 12) * 0.25 : 0;
-    hikerParts.body.position.y = bob + Math.abs(celebrate) * 0.5;
-    hikerParts.body.rotation.x = THREE.MathUtils.damp(hikerParts.body.rotation.x, walkAmt * 0.12, 10, dt);
-    hikerParts.legL.rotation.x = swing;
-    hikerParts.legR.rotation.x = -swing;
-    hikerParts.armL.rotation.x = -swing * 0.8;
-    hikerParts.armR.rotation.x = player.celebrateTimer > 0 ? -2.3 : swing * 0.7;
-  }
-  hikerParts.aura.visible = player.onsenBuff > 0;
-  if (player.onsenBuff > 0) hikerParts.aura.rotation.z = t * 1.4;
-
-  // 3. Animate Campsite Pop-In, Flickering Campfire & Rising Kettle Steam
+  // 4. Animate Campsite (△ Tent + Flickering * Campfire + Rising ~ Smoke)
   if (campGroup.visible) {
     const s = THREE.MathUtils.damp(campGroup.scale.x, 1, 12, dt);
     campGroup.scale.set(s, s, s);
-    const flick = 0.85 + Math.sin(t * 17) * 0.14 + Math.cos(t * 29) * 0.09;
-    campParts.flameOuter.scale.set(1, flick, 1);
-    campParts.flameInner.scale.set(1, 0.8 + flick * 0.35, 1);
-    campLight.intensity = (_light ? 12 : 20) * flick;
-    for (const ks of campParts.kettleSteam) {
-      const life = (t * 0.55 + ks.phase) % 1;
-      ks.mesh.position.set(1.2 + Math.sin(t * 2 + ks.phase * 6) * 0.14, 1.25 + life * 1.4, 0.75);
-      const sc = 0.25 + life * 0.55;
-      ks.mesh.scale.setScalar(sc);
-      ks.mesh.material.opacity = Math.sin(life * Math.PI) * 0.42;
+    const flick = 0.85 + Math.sin(t * 17) * 0.14 + Math.cos(t * 29) * 0.08;
+    campParts.flame.scale.set(0.95 + flick * 0.15, 0.85 + flick * 0.28, 1);
+    campParts.flame.rotation.z = Math.sin(t * 11) * 0.08;
+    campParts.tent.rotation.x = -0.24;
+    campParts.flame.rotation.x = -0.24;
+    campLight.intensity = (_light ? 10 : 20) * flick;
+    for (const sm of campParts.smoke) {
+      const life = (t * 0.45 + sm.phase) % 1;
+      sm.mesh.position.set(1.05 + Math.sin(t * 2 + sm.phase * 6) * 0.18, 1.15 + life * 1.65, 0.45);
+      sm.mesh.rotation.x = -0.24;
+      sm.mesh.material.opacity = Math.sin(life * Math.PI) * 0.52;
     }
   } else {
     campLight.intensity = 0;
   }
 
-  // 4. Animate Water Ripples, Shrine Beacons, Pickups, Onsen Steam & Clouds
-  if (waterMesh) {
-    textures.water.offset.x = (t * 0.025) % 1;
-    textures.water.offset.y = (t * 0.018) % 1;
+  // 5. Gentle Mountain Breeze on Standing Forest Glyphs, Steam '~', Shrines & Pickups
+  if (state !== 'paused') {
+    for (const sw of swayGlyphMeshes) {
+      sw.mesh.rotation.z = Math.sin(t * 1.1 + sw.phase) * 0.012;
+    }
   }
   for (const s of shrines) {
     if (s.beacon && s.beacon.visible) {
       s.beacon.rotation.y = t * 0.4;
-      s.beacon.material.opacity = (_light ? 0.18 : 0.28) + Math.sin(t * 2.2 + s.id) * 0.08;
+      s.beacon.material.opacity = (_light ? 0.28 : 0.44) + Math.sin(t * 2.2 + s.id) * 0.1;
     }
     if (s.light) s.light.intensity = (_light ? 2 : 10) + nightGlow * 14;
   }
-  for (const v of villages) {
-    if (v.light) v.light.intensity = (_light ? 2 : 8) + nightGlow * 16;
-  }
+  for (const v of villages) if (v.light) v.light.intensity = (_light ? 2 : 9) + nightGlow * 14;
   for (const p of pickups) {
-    if (!p.taken) {
-      p.mesh.position.y = p.y + 0.36 + Math.sin(t * 2.6 + p.phase) * 0.12;
-      p.mesh.rotation.y = t * 0.9 + p.phase;
-    }
+    if (!p.taken) p.mesh.position.y = p.y + 0.75 + Math.sin(t * 2.8 + p.phase) * 0.14;
   }
-  for (const sp of steamPuffs) {
-    const life = (t * 0.42 + sp.phase) % 1;
-    sp.mesh.position.set(sp.ox + Math.sin(t * 1.4 + sp.phase) * 0.35, 0.35 + life * 3.2, sp.oz + Math.cos(t * 1.2 + sp.phase) * 0.25);
-    const sc = 0.55 + life * 1.45;
-    sp.mesh.scale.set(sc, sc * 0.85, sc);
-    sp.mesh.material.opacity = Math.sin(life * Math.PI) * (_light ? 0.42 : 0.32);
-  }
-  if (cloudsGroup && state !== 'paused') {
-    for (const cg of cloudsGroup.children) {
-      cg.position.x += cg.userData.speed * dt;
-      if (cg.position.x > HALF_WORLD + 30) cg.position.x = -HALF_WORLD - 30;
-    }
+  for (const sp of steamSprites) {
+    const life = (t * 0.38 + sp.phase) % 1;
+    sp.mesh.position.set(sp.ox + Math.sin(t * 1.4 + sp.phase * 6) * 0.25, 0.45 + life * 2.4, sp.oz);
+    sp.mesh.rotation.x = -0.26;
+    sp.mesh.material.opacity = Math.sin(life * Math.PI) * (_light ? 0.52 : 0.45);
   }
   if (waypointMesh.visible) {
     const wp = 0.88 + Math.sin(t * 6) * 0.18;
     waypointMesh.scale.set(wp, wp, 1);
   }
 
-  // 5. Ambient Particles (Sakura Petals, Dusk Fireflies, Alpine Snow)
+  // 6. Ambient Particles (drifting sakura • petals, fireflies, summit * snow)
   if (petalSystem && state !== 'paused') {
     const arr = petalSystem.geometry.attributes.position.array;
     const ph = petalSystem.userData.phases;
     for (let i = 0; i < ph.length; i++) {
-      arr[i * 3] += Math.sin(t * 0.9 + ph[i]) * dt * 1.2 + dt * 0.7;
-      arr[i * 3 + 1] -= dt * 0.85;
-      arr[i * 3 + 2] += Math.cos(t * 0.8 + ph[i]) * dt * 0.9;
-      if (arr[i * 3 + 1] < 0.8) arr[i * 3 + 1] = 15.5;
+      arr[i * 3] += Math.sin(t * 0.9 + ph[i]) * dt * 1.1 + dt * 0.6;
+      arr[i * 3 + 1] -= dt * 0.75;
+      arr[i * 3 + 2] += Math.cos(t * 0.8 + ph[i]) * dt * 0.8;
+      if (arr[i * 3 + 1] < 0.8) arr[i * 3 + 1] = 12;
       if (arr[i * 3] > HALF_WORLD * 0.85) arr[i * 3] = -HALF_WORLD * 0.85;
     }
     petalSystem.geometry.attributes.position.needsUpdate = true;
   }
   if (fireflySystem) {
-    fireflySystem.material.opacity = THREE.MathUtils.clamp((nightGlow + 0.18) * 0.9, 0.08, 0.95);
+    fireflySystem.material.opacity = THREE.MathUtils.clamp((nightGlow + 0.2) * 0.92, 0.1, 0.95);
     if (state !== 'paused') {
       const arr = fireflySystem.geometry.attributes.position.array;
       const ph = fireflySystem.userData.phases;
       for (let i = 0; i < ph.length; i++) {
-        arr[i * 3] += Math.sin(t * 1.3 + ph[i]) * dt * 0.7;
-        arr[i * 3 + 1] += Math.cos(t * 1.8 + ph[i] * 1.4) * dt * 0.35;
-        arr[i * 3 + 2] += Math.cos(t * 1.1 + ph[i]) * dt * 0.7;
+        arr[i * 3] += Math.sin(t * 1.3 + ph[i]) * dt * 0.65;
+        arr[i * 3 + 1] += Math.cos(t * 1.7 + ph[i]) * dt * 0.3;
+        arr[i * 3 + 2] += Math.cos(t * 1.1 + ph[i]) * dt * 0.65;
       }
       fireflySystem.geometry.attributes.position.needsUpdate = true;
     }
@@ -2880,14 +2317,14 @@ function draw(dt) {
     const arr = snowSystem.geometry.attributes.position.array;
     const ph = snowSystem.userData.phases;
     for (let i = 0; i < ph.length; i++) {
-      arr[i * 3] += Math.sin(t + ph[i]) * dt * 0.6;
-      arr[i * 3 + 1] -= dt * 1.4;
-      if (arr[i * 3 + 1] < 10) arr[i * 3 + 1] = 27;
+      arr[i * 3] += Math.sin(t + ph[i]) * dt * 0.5;
+      arr[i * 3 + 1] -= dt * 1.3;
+      if (arr[i * 3 + 1] < 6) arr[i * 3 + 1] = 18;
     }
     snowSystem.geometry.attributes.position.needsUpdate = true;
   }
 
-  // 6. Burst Particles Update
+  // Burst particles
   const bPos = burstSystem.geometry.attributes.position.array;
   const bCol = burstSystem.geometry.attributes.color.array;
   for (let i = burstParticles.length - 1; i >= 0; i--) {
@@ -2910,29 +2347,21 @@ function draw(dt) {
   burstSystem.geometry.attributes.position.needsUpdate = true;
   burstSystem.geometry.attributes.color.needsUpdate = true;
 
-  // 7. Smooth Cinematic Camera Tracking
+  // 7. Smooth HD-2D Roguelike Camera
   if (state === 'title') {
     titleOrbitAngle += dt * 0.14;
-    const r = 24;
-    camTarget.set(player.x + 6, player.y + 3.2, player.z - 8);
-    camPos.set(
-      player.x + Math.sin(titleOrbitAngle) * r,
-      player.y + 13.5 + Math.sin(titleOrbitAngle * 0.7) * 2.0,
-      player.z + Math.cos(titleOrbitAngle) * r,
-    );
+    camTarget.set(player.x + 3, player.y + 1.8, player.z - 5);
+    camPos.set(player.x + Math.sin(titleOrbitAngle) * 19, player.y + 13.5, player.z + 18 + Math.cos(titleOrbitAngle) * 4);
   } else if (player.camping) {
-    // Cozy postcard-framed campfire camera angle
-    const ca = campGroup.rotation.y + 0.55 + Math.sin(t * 0.22) * 0.28;
-    const goalT = new THREE.Vector3(player.campX + 0.15, player.campY + 1.15, player.campZ + 0.55);
-    const goalP = new THREE.Vector3(player.campX + Math.sin(ca) * 9.8, player.campY + 5.2, player.campZ + Math.cos(ca) * 9.8);
+    const goalT = new THREE.Vector3(player.campX, player.campY + 0.9, player.campZ + 0.35);
+    const goalP = new THREE.Vector3(player.campX + Math.sin(t * 0.25) * 3.5, player.campY + 6.8, player.campZ + 10.2);
     camTarget.lerp(goalT, 1 - Math.exp(-5 * dt));
     camPos.lerp(goalP, 1 - Math.exp(-4 * dt));
   } else {
-    // Crisp exploration diorama camera OR low scenic horizon vista!
-    const leadX = player.vx * 0.22, leadZ = player.vz * 0.22;
-    const distY = scenicCam ? 7.8 : 15.8;
-    const distZ = scenicCam ? 19.5 : 17.8;
-    const goalT = new THREE.Vector3(player.x + leadX, player.y + (scenicCam ? 2.4 : 1.3), player.z + leadZ - (scenicCam ? 4.5 : 0.8));
+    const leadX = player.vx * 0.18, leadZ = player.vz * 0.18;
+    const distY = scenicCam ? 8.2 : 15.2;
+    const distZ = scenicCam ? 17.5 : 16.2;
+    const goalT = new THREE.Vector3(player.x + leadX, player.y + (scenicCam ? 1.8 : 0.9), player.z + leadZ - (scenicCam ? 3.5 : 0.6));
     const goalP = new THREE.Vector3(player.x + leadX * 0.5, player.y + distY, player.z + distZ);
     camTarget.lerp(goalT, 1 - Math.exp(-7.5 * dt));
     camPos.lerp(goalP, 1 - Math.exp(-6 * dt));
@@ -2940,7 +2369,6 @@ function draw(dt) {
   camera.position.copy(camPos);
   camera.lookAt(camTarget);
 
-  // 8. Toast fade & Live HUD + Minimap
   if (toastTimer > 0) {
     toastTimer -= dt;
     if (toastTimer <= 0) $('toast').classList.remove('show');
