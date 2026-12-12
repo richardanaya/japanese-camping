@@ -403,37 +403,46 @@ const col = hex => new THREE.Color(hex);
 const mixCol = (a, b, t) => col(a).lerp(col(b), t);
 const shadeCol = (hex, t) => col(hex).lerp(col(t >= 0 ? '#ffffff' : '#000000'), Math.abs(t));
 
-// Every color derives strictly from PALETTE for cohesive dark & light theming
+// Exact ANSI 256-color terminal palette from src/terrain.rs (restrained, moody, authentic!)
+// In light desktop themes, plinths shift to crisp parchment and ink tones deepen for readability.
+const termRgb = (r, g, b) => new THREE.Color(r / 255, g / 255, b / 255);
+const ink = (r, g, b) => _light ? termRgb(r, g, b).lerp(col('#000000'), 0.24) : termRgb(r, g, b);
+
 const COLORS = {
-  // Rich ground plinth base tones (darker so glowing roguelike glyphs POP!)
-  plinthBase: _light ? mixCol(PALETTE.background, PALETTE.muted, 0.16) : mixCol(PALETTE.background, '#000000', 0.28),
-  oceanPlinth: mixCol(PALETTE.blue, PALETTE.background, _light ? 0.28 : 0.65),
-  oceanGlyph: mixCol(PALETTE.blue, PALETTE.cyan, 0.42).lerp(col(_light ? '#000000' : '#ffffff'), _light ? 0.12 : 0.14),
-  riverGlyph: mixCol(PALETTE.cyan, PALETTE.blue, 0.22).lerp(col('#ffffff'), _light ? 0.02 : 0.22),
-  marshGlyph: mixCol(PALETTE.green, PALETTE.cyan, 0.48),
-  paddyGlyph: mixCol(PALETTE.cyan, PALETTE.green, 0.56),
-  fieldGlyph: mixCol(PALETTE.green, PALETTE.yellow, 0.36),
-  bambooGlyph: mixCol(PALETTE.green, PALETTE.cyan, 0.16).lerp(col(_light ? '#000000' : '#ffffff'), _light ? 0.12 : 0.12),
-  cedarGlyph: mixCol(PALETTE.green, PALETTE.cyan, 0.28).lerp(col('#000000'), _light ? 0.28 : 0.18),
-  sakuraGlyph: mixCol(PALETTE.magenta, PALETTE.red, 0.44).lerp(col('#ffffff'), _light ? 0.08 : 0.26),
-  autumnGlyph1: mixCol(PALETTE.orange, PALETTE.red, 0.45),
-  autumnGlyph2: mixCol(PALETTE.yellow, PALETTE.orange, 0.48),
-  mountainGlyph: mixCol(PALETTE.yellow, PALETTE.green, 0.45).lerp(col('#000000'), _light ? 0.24 : 0.2),
-  rockGlyph: mixCol(PALETTE.muted, PALETTE.foreground, _light ? 0.15 : 0.45),
-  snowGlyph: mixCol(PALETTE.foreground, '#ffffff', _light ? 0.85 : 0.92),
-  pathGlyph: mixCol(PALETTE.yellow, PALETTE.foreground, 0.45),
-  villageGlyph: mixCol(PALETTE.orange, PALETTE.yellow, 0.45),
-  bridgeGlyph: mixCol(PALETTE.orange, PALETTE.yellow, 0.32),
-  onsenGlyph: mixCol(PALETTE.cyan, '#ffffff', _light ? 0.05 : 0.35),
-  toriiGlyph: mixCol(PALETTE.red, PALETTE.orange, 0.18),
-  playerGlyph: mixCol(PALETTE.yellow, '#ffffff', _light ? 0.0 : 0.22),
-  tentGlyph: mixCol(PALETTE.foreground, '#ffffff', 0.72),
-  flameGlyph: mixCol(PALETTE.orange, PALETTE.yellow, 0.42),
-  emberGlyph: col(PALETTE.yellow),
-  skyMorning: mixCol(PALETTE.background, PALETTE.cyan, _light ? 0.14 : 0.14),
-  skyDay: mixCol(PALETTE.background, PALETTE.blue, _light ? 0.16 : 0.2),
-  skySunset: mixCol(PALETTE.background, PALETTE.orange, _light ? 0.22 : 0.22),
-  skyNight: mixCol(PALETTE.background, PALETTE.blue, _light ? 0.28 : 0.08).lerp(col('#000000'), _light ? 0.08 : 0.3),
+  // Subtle monochrome dark terminal relief plinths (only elevation shading — glyphs carry the color!)
+  plinthLow: _light ? mixCol(PALETTE.background, PALETTE.muted, 0.08) : new THREE.Color(0x0b0c10),
+  plinthHigh: _light ? mixCol(PALETTE.background, PALETTE.muted, 0.22) : new THREE.Color(0x1c1e26),
+  oceanPlinth: _light ? mixCol(PALETTE.background, PALETTE.blue, 0.14) : new THREE.Color(0x05060c),
+
+  // Exact src/terrain.rs 256-color indices:
+  oceanGlyph: ink(0, 0, 140),       // idx 17 deep navy blue (slightly lifted for 3D legibility)
+  riverGlyph: ink(0, 135, 135),     // idx 26 deep river cyan
+  marshGlyph: ink(95, 175, 95),     // idx 65 muted sage marsh
+  paddyGlyph: ink(0, 115, 115),     // idx 23 deep rice paddy teal
+  fieldGlyph: ink(135, 165, 35),    // idx 142 muted meadow olive-gold
+  bambooGlyph: ink(0, 145, 0),      // idx 28 terminal bamboo green
+  cedarGlyph: ink(0, 102, 0),       // idx 22 deep pine cedar green
+  sakuraGlyph: ink(245, 135, 235),  // idx 213 delicate cherry blossom pink
+  autumnGlyph1: ink(215, 95, 0),    // idx 166 burnt autumn orange
+  autumnGlyph2: ink(195, 125, 10),  // idx 172 muted autumn gold
+  mountainGlyph: ink(135, 135, 0),  // idx 100 olive mountain side
+  rockGlyph: ink(138, 138, 138),    // idx 242 slate rocky slope
+  snowGlyph: _light ? new THREE.Color(0x525866) : termRgb(245, 248, 255), // White snow cap
+  pathGlyph: ink(168, 168, 168),    // idx 248 clean stone path gray
+  villageGlyph: ink(215, 135, 0),   // idx 172 warm village amber
+  bridgeGlyph: ink(215, 135, 0),    // idx 172 wooden bridge ochre
+  onsenGlyph: _light ? ink(0, 145, 165) : termRgb(190, 210, 215), // idx 248 misty hot spring
+  toriiGlyph: ink(235, 35, 30),     // idx 196 crisp terminal vermilion
+  playerGlyph: _light ? new THREE.Color(0xc47f00) : termRgb(255, 224, 64), // Classic yellow @
+  tentGlyph: _light ? new THREE.Color(0x4a505c) : termRgb(220, 215, 200),
+  flameGlyph: termRgb(245, 125, 20),
+  emberGlyph: termRgb(255, 195, 60),
+
+  // Restrained terminal sky/void backdrop
+  skyMorning: _light ? mixCol(PALETTE.background, PALETTE.cyan, 0.08) : new THREE.Color(0x090b10),
+  skyDay: _light ? mixCol(PALETTE.background, PALETTE.blue, 0.08) : new THREE.Color(0x0d1017),
+  skySunset: _light ? mixCol(PALETTE.background, PALETTE.orange, 0.14) : new THREE.Color(0x160e10),
+  skyNight: _light ? mixCol(PALETTE.background, PALETTE.blue, 0.16) : new THREE.Color(0x05060a),
 };
 
 // Exact 18 Japanese terrain types & roguelike glyphs from src/terrain.rs!
@@ -531,7 +540,7 @@ function makeGlyphTexture(char, opts = {}) {
   const ctx = c.getContext('2d');
   ctx.clearRect(0, 0, size, size);
 
-  const strokeCol = _light ? 'rgba(18, 20, 28, 0.42)' : 'rgba(0, 0, 0, 0.72)';
+  const strokeCol = _light ? 'rgba(18, 20, 28, 0.22)' : 'rgba(0, 0, 0, 0.82)';
 
   if (char === 'TORII') {
     // Crisp handcrafted geometric Torii Gate glyph (matches monospace roguelike line weight!)
@@ -610,7 +619,7 @@ function makeGlyphTexture(char, opts = {}) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
-    ctx.lineWidth = opts.outline ?? 10;
+    ctx.lineWidth = opts.outline ?? 6;
     ctx.strokeStyle = strokeCol;
     if (opts.scaleX) {
       ctx.save();
@@ -795,29 +804,29 @@ function sampleElev(wx, wz) {
 function build() {
   // Generate crisp high-DPI textures for EVERY roguelike character from src/terrain.rs!
   glyphTex = {
-    player: makeGlyphTexture('@', { size: 118, weight: 900, outline: 12, scaleX: 1.15 }),
-    snow: makeGlyphTexture('▲', { size: 118, weight: 800, outline: 10 }),
-    mountain: makeGlyphTexture('▲', { size: 116, weight: 800, outline: 10 }),
-    rock: makeGlyphTexture('^', { size: 128, weight: 900, dy: 18, outline: 12 }),
-    bamboo: makeGlyphTexture('║', { size: 126, weight: 800, outline: 10 }),
-    cedar: makeGlyphTexture('♣', { size: 120, weight: 800, outline: 10 }),
-    autumn: makeGlyphTexture('♠', { size: 120, weight: 800, outline: 10 }),
-    sakura: makeGlyphTexture('•', { size: 88, weight: 900, outline: 6 }),
-    sakuraFlower: makeGlyphTexture('❀', { size: 106, weight: 700, outline: 8 }),
-    paddy: makeGlyphTexture('░', { size: 128, weight: 700, outline: 4 }),
-    field: makeGlyphTexture('▒', { size: 128, weight: 700, outline: 4 }),
-    path: makeGlyphTexture('·', { size: 116, weight: 900, outline: 6 }),
-    village: makeGlyphTexture('⌂', { size: 122, weight: 800, outline: 11, scaleX: 1.18 }),
-    ocean: makeGlyphTexture('▓', { size: 128, weight: 700, outline: 3 }),
-    river: makeGlyphTexture('~', { size: 126, weight: 900, outline: 8 }),
-    marsh: makeGlyphTexture('≋', { size: 120, weight: 800, outline: 8 }),
-    onsen: makeGlyphTexture('◎', { size: 122, weight: 800, outline: 10 }),
+    player: makeGlyphTexture('@', { size: 118, weight: 900, outline: 7, scaleX: 1.15 }),
+    snow: makeGlyphTexture('▲', { size: 112, weight: 800, outline: 5 }),
+    mountain: makeGlyphTexture('▲', { size: 110, weight: 800, outline: 5 }),
+    rock: makeGlyphTexture('^', { size: 122, weight: 800, dy: 18, outline: 6 }),
+    bamboo: makeGlyphTexture('║', { size: 122, weight: 700, outline: 5 }),
+    cedar: makeGlyphTexture('♣', { size: 114, weight: 800, outline: 5 }),
+    autumn: makeGlyphTexture('♠', { size: 112, weight: 800, outline: 5 }),
+    sakura: makeGlyphTexture('•', { size: 96, weight: 900, outline: 4 }),
+    sakuraFlower: makeGlyphTexture('•', { size: 118, weight: 900, outline: 5 }),
+    paddy: makeGlyphTexture('░', { size: 128, weight: 700, outline: 2 }),
+    field: makeGlyphTexture('▒', { size: 128, weight: 700, outline: 2 }),
+    path: makeGlyphTexture('·', { size: 112, weight: 900, outline: 4 }),
+    village: makeGlyphTexture('⌂', { size: 118, weight: 800, outline: 6, scaleX: 1.15 }),
+    ocean: makeGlyphTexture('▓', { size: 128, weight: 700, outline: 2 }),
+    river: makeGlyphTexture('~', { size: 124, weight: 800, outline: 4 }),
+    marsh: makeGlyphTexture('≋', { size: 116, weight: 700, outline: 4 }),
+    onsen: makeGlyphTexture('◎', { size: 120, weight: 800, outline: 5 }),
     torii: makeGlyphTexture('TORII'),
-    bridge: makeGlyphTexture('=', { size: 128, weight: 900, outline: 10 }),
+    bridge: makeGlyphTexture('=', { size: 124, weight: 800, outline: 5 }),
     tent: makeGlyphTexture('TENT'),
-    flame: makeGlyphTexture('*', { size: 132, weight: 900, dy: 14, outline: 12 }),
-    pickup: makeGlyphTexture('+', { size: 116, weight: 900, outline: 10 }),
-    steam: makeGlyphTexture('~', { size: 112, weight: 700, outline: 6 }),
+    flame: makeGlyphTexture('*', { size: 128, weight: 900, dy: 14, outline: 6 }),
+    pickup: makeGlyphTexture('+', { size: 110, weight: 800, outline: 5 }),
+    steam: makeGlyphTexture('~', { size: 108, weight: 700, outline: 4 }),
     beacon: makeGlyphTexture('BEACON'),
     dot: makeGlyphTexture('DOT'),
     plinth: makeTilePlinthTexture(),
@@ -827,62 +836,62 @@ function build() {
   sharedGeo = {
     plinth: new THREE.BoxGeometry(TILE * 0.99, 1, TILE * 0.99),
     groundQuad: new THREE.PlaneGeometry(TILE * 0.94, TILE * 0.94),
-    standQuad: new THREE.PlaneGeometry(TILE * 1.15, TILE * 1.15),
-    tallQuad: new THREE.PlaneGeometry(TILE * 1.18, TILE * 1.65),
+    standQuad: new THREE.PlaneGeometry(TILE * 1.06, TILE * 1.06),
+    tallQuad: new THREE.PlaneGeometry(TILE * 1.08, TILE * 1.48),
   };
   sharedGeo.groundQuad.rotateX(-Math.PI / 2);
 
-  // Helper to create crisp standing or ground glyph materials with true biome-colored emissive glow!
+  // Helper to create crisp standing or ground glyph materials with restrained terminal glow
   const makeGlyphMat = (tex, { emissiveColor = '#000000', emissive = 0.25, ground = false, doubleSided = true } = {}) => {
     return new THREE.MeshStandardMaterial({
       map: tex,
       transparent: true,
       alphaTest: ground ? 0.08 : 0.22,
-      roughness: 0.52,
-      metalness: 0.04,
+      roughness: 0.58,
+      metalness: 0.02,
       emissive: emissiveColor,
       emissiveMap: tex,
-      emissiveIntensity: _light ? emissive * 0.18 : emissive,
+      emissiveIntensity: _light ? emissive * 0.14 : emissive,
       side: doubleSided ? THREE.DoubleSide : THREE.FrontSide,
     });
   };
 
   sharedMat = {
-    plinth: new THREE.MeshStandardMaterial({ map: glyphTex.plinth, roughness: 0.88, metalness: 0.04 }),
-    ocean: makeGlyphMat(glyphTex.ocean, { emissiveColor: COLORS.oceanGlyph, emissive: 0.28, ground: true, doubleSided: false }),
-    river: makeGlyphMat(glyphTex.river, { emissiveColor: COLORS.riverGlyph, emissive: 0.55, ground: true, doubleSided: false }),
-    marsh: makeGlyphMat(glyphTex.marsh, { emissiveColor: COLORS.marshGlyph, emissive: 0.22, ground: true, doubleSided: false }),
+    plinth: new THREE.MeshStandardMaterial({ map: glyphTex.plinth, roughness: 0.92, metalness: 0.02 }),
+    ocean: makeGlyphMat(glyphTex.ocean, { emissiveColor: COLORS.oceanGlyph, emissive: 0.36, ground: true, doubleSided: false }),
+    river: makeGlyphMat(glyphTex.river, { emissiveColor: COLORS.riverGlyph, emissive: 0.45, ground: true, doubleSided: false }),
+    marsh: makeGlyphMat(glyphTex.marsh, { emissiveColor: COLORS.marshGlyph, emissive: 0.2, ground: true, doubleSided: false }),
     paddy: makeGlyphMat(glyphTex.paddy, { emissiveColor: COLORS.paddyGlyph, emissive: 0.22, ground: true, doubleSided: false }),
     field: makeGlyphMat(glyphTex.field, { emissiveColor: COLORS.fieldGlyph, emissive: 0.15, ground: true, doubleSided: false }),
-    path: makeGlyphMat(glyphTex.path, { emissiveColor: COLORS.pathGlyph, emissive: 0.26, ground: true, doubleSided: false }),
-    bridge: makeGlyphMat(glyphTex.bridge, { emissiveColor: COLORS.bridgeGlyph, emissive: 0.35, ground: true, doubleSided: false }),
-    bamboo: makeGlyphMat(glyphTex.bamboo, { emissiveColor: COLORS.bambooGlyph, emissive: 0.3 }),
-    cedar: makeGlyphMat(glyphTex.cedar, { emissiveColor: COLORS.cedarGlyph, emissive: 0.22 }),
-    autumn: makeGlyphMat(glyphTex.autumn, { emissiveColor: COLORS.autumnGlyph1, emissive: 0.36 }),
+    path: makeGlyphMat(glyphTex.path, { emissiveColor: COLORS.pathGlyph, emissive: 0.22, ground: true, doubleSided: false }),
+    bridge: makeGlyphMat(glyphTex.bridge, { emissiveColor: COLORS.bridgeGlyph, emissive: 0.28, ground: true, doubleSided: false }),
+    bamboo: makeGlyphMat(glyphTex.bamboo, { emissiveColor: COLORS.bambooGlyph, emissive: 0.26 }),
+    cedar: makeGlyphMat(glyphTex.cedar, { emissiveColor: COLORS.cedarGlyph, emissive: 0.2 }),
+    autumn: makeGlyphMat(glyphTex.autumn, { emissiveColor: COLORS.autumnGlyph1, emissive: 0.28 }),
     sakura: makeGlyphMat(glyphTex.sakuraFlower, { emissiveColor: COLORS.sakuraGlyph, emissive: 0.34 }),
-    sakuraDot: makeGlyphMat(glyphTex.sakura, { emissiveColor: COLORS.sakuraGlyph, emissive: 0.24, ground: true, doubleSided: false }),
+    sakuraDot: makeGlyphMat(glyphTex.sakura, { emissiveColor: COLORS.sakuraGlyph, emissive: 0.22, ground: true, doubleSided: false }),
     mountain: makeGlyphMat(glyphTex.mountain, { emissiveColor: COLORS.mountainGlyph, emissive: 0.18 }),
-    rock: makeGlyphMat(glyphTex.rock, { emissiveColor: COLORS.rockGlyph, emissive: 0.18 }),
-    snow: makeGlyphMat(glyphTex.snow, { emissiveColor: COLORS.snowGlyph, emissive: 0.32 }),
-    village: makeGlyphMat(glyphTex.village, { emissiveColor: COLORS.villageGlyph, emissive: 0.68 }),
-    onsen: makeGlyphMat(glyphTex.onsen, { emissiveColor: COLORS.onsenGlyph, emissive: 0.65, ground: true, doubleSided: false }),
-    torii: makeGlyphMat(glyphTex.torii, { emissiveColor: COLORS.toriiGlyph, emissive: 0.62 }),
-    pickup: makeGlyphMat(glyphTex.pickup, { emissiveColor: COLORS.emberGlyph, emissive: 0.75 }),
+    rock: makeGlyphMat(glyphTex.rock, { emissiveColor: COLORS.rockGlyph, emissive: 0.16 }),
+    snow: makeGlyphMat(glyphTex.snow, { emissiveColor: COLORS.snowGlyph, emissive: 0.24 }),
+    village: makeGlyphMat(glyphTex.village, { emissiveColor: COLORS.villageGlyph, emissive: 0.5 }),
+    onsen: makeGlyphMat(glyphTex.onsen, { emissiveColor: COLORS.onsenGlyph, emissive: 0.42, ground: true, doubleSided: false }),
+    torii: makeGlyphMat(glyphTex.torii, { emissiveColor: COLORS.toriiGlyph, emissive: 0.55 }),
+    pickup: makeGlyphMat(glyphTex.pickup, { emissiveColor: COLORS.emberGlyph, emissive: 0.55 }),
     beaconActive: new THREE.MeshBasicMaterial({
-      color: COLORS.emberGlyph, map: glyphTex.beacon, transparent: true,
-      opacity: _light ? 0.5 : 0.62, side: THREE.DoubleSide, depthWrite: false,
+      color: COLORS.toriiGlyph, map: glyphTex.beacon, transparent: true,
+      opacity: _light ? 0.22 : 0.24, side: THREE.DoubleSide, depthWrite: false,
       blending: _light ? THREE.NormalBlending : THREE.AdditiveBlending,
     }),
     steam: new THREE.MeshBasicMaterial({
-      color: '#ffffff', map: glyphTex.steam, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false,
+      color: '#cfd8dc', map: glyphTex.steam, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false,
     }),
   };
 
-  // Subtle Bloom in Dark Themes Only (makes luminous ASCII/Unicode glyphs glow like a dream!)
+  // Subtle Bloom in Dark Themes Only (restrained retro phosphor glow)
   if (!_light && THREE.EffectComposer && THREE.RenderPass && THREE.UnrealBloomPass && THREE.OutputPass) {
     composer = new THREE.EffectComposer(renderer);
     composer.addPass(new THREE.RenderPass(scene, camera));
-    bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.34, 0.55, 0.72);
+    bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.2, 0.45, 0.8);
     composer.addPass(bloomPass);
     composer.addPass(new THREE.OutputPass());
   }
@@ -1160,7 +1169,7 @@ function generateIsland(seedVal) {
     }
   }
 
-  // --- Assign All Japanese Roguelike Biomes ---
+  // --- Assign All Japanese Roguelike Biomes (faithful to src/terrain.rs balance: lush dark greens, teal paddies, olive mountains, rare sakura & autumn groves!) ---
   for (let gz = 0; gz < GRID; gz++) {
     for (let gx = 0; gx < GRID; gx++) {
       const idx = tileIdx(gx, gz);
@@ -1169,14 +1178,14 @@ function generateIsland(seedVal) {
       else if (riverMask[idx]) biomeGrid[idx] = BIOME.RIVER;
       else if (e >= 9) biomeGrid[idx] = BIOME.SNOW;
       else if (e >= 7) biomeGrid[idx] = BIOME.ROCK;
-      else if (e >= 5) biomeGrid[idx] = autumnZone[idx] > 0.12 ? BIOME.AUTUMN : BIOME.MOUNTAIN;
+      else if (e >= 5) biomeGrid[idx] = autumnZone[idx] > 0.36 ? BIOME.AUTUMN : BIOME.MOUNTAIN;
       else if (e >= 3) {
-        if (autumnZone[idx] > 0.2) biomeGrid[idx] = BIOME.AUTUMN;
-        else if (sakuraZone[idx] > 0.14) biomeGrid[idx] = BIOME.SAKURA;
-        else biomeGrid[idx] = m > 0.54 ? BIOME.BAMBOO : BIOME.CEDAR;
+        if (autumnZone[idx] > 0.42) biomeGrid[idx] = BIOME.AUTUMN;
+        else if (sakuraZone[idx] > 0.42) biomeGrid[idx] = BIOME.SAKURA;
+        else biomeGrid[idx] = m > 0.52 ? BIOME.BAMBOO : BIOME.CEDAR;
       } else if (e === 2) {
-        if (sakuraZone[idx] > 0.25) biomeGrid[idx] = BIOME.SAKURA;
-        else biomeGrid[idx] = m > 0.56 ? BIOME.PADDY : BIOME.FIELD;
+        if (sakuraZone[idx] > 0.46) biomeGrid[idx] = BIOME.SAKURA;
+        else biomeGrid[idx] = m > 0.54 ? BIOME.PADDY : BIOME.FIELD;
       } else {
         biomeGrid[idx] = m > 0.62 ? BIOME.MARSH : BIOME.FIELD;
       }
@@ -1354,21 +1363,12 @@ function buildRoguelikeWorldMeshes(rng) {
       dummy.updateMatrix();
       plinthMesh.setMatrixAt(idx, dummy.matrix);
 
-      // Subtle biome-harmonized terrain block tint (darkened so the crisp roguelike glyph on top pops!)
-      let pCol = COLORS.plinthBase;
-      if (b === BIOME.OCEAN) pCol = COLORS.oceanPlinth;
-      else if (b === BIOME.RIVER) pCol = mixCol(COLORS.oceanPlinth, COLORS.riverGlyph, 0.25);
-      else if (b === BIOME.SNOW) pCol = mixCol(COLORS.plinthBase, COLORS.snowGlyph, _light ? 0.52 : 0.28);
-      else if (b === BIOME.ROCK || b === BIOME.MOUNTAIN) pCol = mixCol(COLORS.plinthBase, COLORS.rockGlyph, 0.25);
-      else if (b === BIOME.SAKURA) pCol = mixCol(COLORS.plinthBase, COLORS.sakuraGlyph, _light ? 0.16 : 0.14);
-      else if (b === BIOME.AUTUMN) pCol = mixCol(COLORS.plinthBase, COLORS.autumnGlyph1, _light ? 0.18 : 0.14);
-      else if (b === BIOME.BAMBOO || b === BIOME.CEDAR || b === BIOME.FIELD || b === BIOME.PADDY) {
-        pCol = mixCol(COLORS.plinthBase, COLORS.fieldGlyph, _light ? 0.16 : 0.12);
-      } else if (b === BIOME.PATH) pCol = mixCol(COLORS.plinthBase, COLORS.pathGlyph, _light ? 0.24 : 0.18);
-      else if (b === BIOME.BRIDGE) pCol = mixCol(COLORS.plinthBase, COLORS.bridgeGlyph, 0.35);
-      else if (b === BIOME.ONSEN) pCol = mixCol(COLORS.plinthBase, COLORS.onsenGlyph, 0.3);
-      else if (b === BIOME.TORII) pCol = mixCol(COLORS.plinthBase, COLORS.toriiGlyph, 0.22);
-      plinthMesh.setColorAt(idx, vary(pCol, 0.03));
+      // Sleek monochrome terminal relief block (elevation-shaded dark charcoal — glyphs carry all the color!)
+      const elevT = elevGrid[idx] / 10;
+      const pCol = b === BIOME.OCEAN
+        ? COLORS.oceanPlinth.clone()
+        : COLORS.plinthLow.clone().lerp(COLORS.plinthHigh, elevT);
+      plinthMesh.setColorAt(idx, vary(pCol, 0.015));
 
       // Place Ground & Standing 3D Roguelike Character Glyphs!
       const pushGround = (key, color, yOff = 0.03) => {
@@ -1380,9 +1380,9 @@ function buildRoguelikeWorldMeshes(rng) {
       };
 
       const pushStand = (key, color, scaleY = 1.0, ox = 0, oz = 0, rotY = 0) => {
-        // Slight backward tilt toward camera angle makes every standing roguelike glyph razor-sharp from isometric view!
-        dummy.position.set(wx + ox, h + 0.65 * scaleY, wz + oz);
-        dummy.rotation.set(-0.28, rotY, 0);
+        // Steep top-down terminal angle tilt so every character reads crisp from retro overhead view!
+        dummy.position.set(wx + ox, h + 0.56 * scaleY, wz + oz);
+        dummy.rotation.set(-0.58, rotY, 0);
         dummy.scale.set(scaleY, scaleY, 1);
         dummy.updateMatrix();
         buckets[key].push({ m: dummy.matrix.clone(), c: color });
@@ -1411,21 +1411,17 @@ function buildRoguelikeWorldMeshes(rng) {
           pushGround('bridge', vary(COLORS.bridgeGlyph, 0.04), 0.14);
           break;
         case BIOME.BAMBOO:
-          pushGround('field', vary(COLORS.bambooGlyph, 0.06).multiplyScalar(0.55));
-          pushStand('bamboo', vary(COLORS.bambooGlyph, 0.07), 1.35 + rng() * 0.35, (rng() - 0.5) * 0.3, (rng() - 0.5) * 0.3);
-          if (rng() < 0.45) pushStand('bamboo', vary(COLORS.bambooGlyph, 0.08), 1.1 + rng() * 0.3, (rng() - 0.5) * 0.6, (rng() - 0.5) * 0.6);
+          pushStand('bamboo', vary(COLORS.bambooGlyph, 0.05), 1.2 + rng() * 0.28, (rng() - 0.5) * 0.22, (rng() - 0.5) * 0.22);
           break;
         case BIOME.CEDAR:
-          pushGround('field', vary(COLORS.cedarGlyph, 0.06).multiplyScalar(0.55));
-          pushStand('cedar', vary(COLORS.cedarGlyph, 0.07), 1.12 + rng() * 0.3, (rng() - 0.5) * 0.25, (rng() - 0.5) * 0.25);
+          pushStand('cedar', vary(COLORS.cedarGlyph, 0.05), 1.06 + rng() * 0.24, (rng() - 0.5) * 0.2, (rng() - 0.5) * 0.2);
           break;
         case BIOME.AUTUMN:
-          pushGround('field', vary(COLORS.autumnGlyph2, 0.06).multiplyScalar(0.55));
-          pushStand('autumn', vary(rng() < 0.55 ? COLORS.autumnGlyph1 : COLORS.autumnGlyph2, 0.08), 1.08 + rng() * 0.3, (rng() - 0.5) * 0.25, (rng() - 0.5) * 0.25);
+          pushStand('autumn', vary(rng() < 0.65 ? COLORS.autumnGlyph1 : COLORS.autumnGlyph2, 0.06), 1.05 + rng() * 0.22, (rng() - 0.5) * 0.2, (rng() - 0.5) * 0.2);
           break;
         case BIOME.SAKURA:
-          pushGround('sakuraDot', vary(COLORS.sakuraGlyph, 0.06));
-          if (rng() < 0.76) pushStand('sakura', vary(COLORS.sakuraGlyph, 0.08), 0.92 + rng() * 0.38, (rng() - 0.5) * 0.35, (rng() - 0.5) * 0.35);
+          pushGround('sakuraDot', vary(COLORS.sakuraGlyph, 0.05));
+          if (rng() < 0.55) pushStand('sakura', vary(COLORS.sakuraGlyph, 0.06), 0.72 + rng() * 0.24, (rng() - 0.5) * 0.35, (rng() - 0.5) * 0.35);
           break;
         case BIOME.MOUNTAIN:
           pushStand('mountain', vary(COLORS.mountainGlyph, 0.07), 1.08 + rng() * 0.22);
@@ -1498,18 +1494,19 @@ function buildRoguelikeWorldMeshes(rng) {
 }
 
 function buildLandmarkEffects() {
-  // Shrine spirit beacons & warm shrine lights
+  // Shrine sacred halo & gentle warm lantern glow (no tall beam blocking the camera!)
   for (const s of shrines) {
     const g = new THREE.Group();
     g.position.set(s.x, s.y, s.z);
     const beacon = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.32, 1.05, s.isSummit ? 22 : 14, 12, 1, true),
-      sharedMat.beaconActive.clone(),
+      new THREE.RingGeometry(0.95, 1.18, 24),
+      new THREE.MeshBasicMaterial({ color: COLORS.toriiGlyph, side: THREE.DoubleSide, transparent: true, opacity: 0.65 }),
     );
-    beacon.position.y = (s.isSummit ? 11 : 7) + 1.0;
+    beacon.rotation.x = -Math.PI / 2;
+    beacon.position.y = 0.08;
     g.add(beacon);
 
-    const light = new THREE.PointLight(COLORS.toriiGlyph, _light ? 0 : 12, 14, 1.5);
+    const light = new THREE.PointLight(COLORS.toriiGlyph, _light ? 0 : 11, 14, 1.5);
     light.position.set(0, 2.2, 0.5);
     g.add(light);
 
@@ -2228,7 +2225,7 @@ function draw(dt) {
   const bob = player.camping ? Math.sin(t * 2.4) * 0.04 : Math.abs(Math.sin(player.stridePhase)) * 0.24 * walkAmt;
   const celeb = player.celebrateTimer > 0 ? Math.abs(Math.sin(player.celebrateTimer * 12)) * 0.6 : 0;
   playerParts.body.position.y = bob + celeb;
-  playerParts.body.rotation.x = -0.26;
+  playerParts.body.rotation.x = scenicCam ? -0.26 : -0.58;
   playerParts.body.rotation.z = player.camping ? 0 : Math.sin(player.stridePhase) * 0.1 * walkAmt;
 
   const nearestShrine = shrines.filter(s => !s.stamped).sort((a, b) => Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z))[0];
@@ -2267,8 +2264,9 @@ function draw(dt) {
   }
   for (const s of shrines) {
     if (s.beacon && s.beacon.visible) {
-      s.beacon.rotation.y = t * 0.4;
-      s.beacon.material.opacity = (_light ? 0.28 : 0.44) + Math.sin(t * 2.2 + s.id) * 0.1;
+      const pulse = 1.0 + Math.sin(t * 2.6 + s.id) * 0.14;
+      s.beacon.scale.set(pulse, pulse, 1);
+      s.beacon.material.opacity = 0.45 + Math.sin(t * 2.6 + s.id) * 0.25;
     }
     if (s.light) s.light.intensity = (_light ? 2 : 10) + nightGlow * 14;
   }
@@ -2347,24 +2345,24 @@ function draw(dt) {
   burstSystem.geometry.attributes.position.needsUpdate = true;
   burstSystem.geometry.attributes.color.needsUpdate = true;
 
-  // 7. Smooth HD-2D Roguelike Camera
+  // 7. Retro Top-Down Tilted Terminal Camera (toggle V for low scenic 3D horizon view!)
   if (state === 'title') {
-    titleOrbitAngle += dt * 0.14;
-    camTarget.set(player.x + 3, player.y + 1.8, player.z - 5);
-    camPos.set(player.x + Math.sin(titleOrbitAngle) * 19, player.y + 13.5, player.z + 18 + Math.cos(titleOrbitAngle) * 4);
+    titleOrbitAngle += dt * 0.12;
+    camTarget.set(player.x + 2, player.y + 1.2, player.z - 4);
+    camPos.set(player.x + Math.sin(titleOrbitAngle) * 14, player.y + 21.5, player.z + 13.5 + Math.cos(titleOrbitAngle) * 3);
   } else if (player.camping) {
-    const goalT = new THREE.Vector3(player.campX, player.campY + 0.9, player.campZ + 0.35);
-    const goalP = new THREE.Vector3(player.campX + Math.sin(t * 0.25) * 3.5, player.campY + 6.8, player.campZ + 10.2);
+    const goalT = new THREE.Vector3(player.campX, player.campY + 0.8, player.campZ + 0.35);
+    const goalP = new THREE.Vector3(player.campX + Math.sin(t * 0.25) * 2.5, player.campY + 10.5, player.campZ + 8.5);
     camTarget.lerp(goalT, 1 - Math.exp(-5 * dt));
     camPos.lerp(goalP, 1 - Math.exp(-4 * dt));
   } else {
-    const leadX = player.vx * 0.18, leadZ = player.vz * 0.18;
-    const distY = scenicCam ? 8.2 : 15.2;
-    const distZ = scenicCam ? 17.5 : 16.2;
-    const goalT = new THREE.Vector3(player.x + leadX, player.y + (scenicCam ? 1.8 : 0.9), player.z + leadZ - (scenicCam ? 3.5 : 0.6));
-    const goalP = new THREE.Vector3(player.x + leadX * 0.5, player.y + distY, player.z + distZ);
-    camTarget.lerp(goalT, 1 - Math.exp(-7.5 * dt));
-    camPos.lerp(goalP, 1 - Math.exp(-6 * dt));
+    const leadX = player.vx * 0.15, leadZ = player.vz * 0.15;
+    const distY = scenicCam ? 8.2 : 21.5;
+    const distZ = scenicCam ? 17.5 : 11.8;
+    const goalT = new THREE.Vector3(player.x + leadX, player.y + (scenicCam ? 1.8 : 0.6), player.z + leadZ - (scenicCam ? 3.5 : 0.4));
+    const goalP = new THREE.Vector3(player.x + leadX * 0.45, player.y + distY, player.z + distZ);
+    camTarget.lerp(goalT, 1 - Math.exp(-8 * dt));
+    camPos.lerp(goalP, 1 - Math.exp(-6.5 * dt));
   }
   camera.position.copy(camPos);
   camera.lookAt(camTarget);
